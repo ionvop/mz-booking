@@ -480,6 +480,8 @@ The following files may be copied from the reference into the Laravel public ass
 | `ref/mz-booking/src/assets/Pickleball Court.jpg` | Sport card / booking summary thumbnail |
 | `ref/mz-booking/src/assets/G-Cash QR Code.jpg` | Payment step QR image — **verify payee details before launch** |
 
+**Asset naming decision (2026-12-03):** The reference files above keep their original names in `ref/mz-booking/src/assets/`. When copied into `public/images/`, they are renamed to lowercase kebab-case — `mz-logo.jpg`, `badminton-court.jpg`, `pickleball-court.jpg`, and `gcash-qr-code.jpg` — so they are served at `/images/<name>` without percent-encoding. This follows the URL-friendly naming convention for static assets served directly from `public/`.
+
 Do **not** copy any `.tsx`, `.ts`, CSS, PHP, or Vite-template SVG files from the reference. The Google brand mark can be recreated inline in the new component.
 
 ---
