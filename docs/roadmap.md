@@ -103,7 +103,7 @@ flowchart TD
 
 ### Step 0.2 — Copy approved media assets
 
-**Status:** Complete (verified 2026-12-03 via `Get-ChildItem public/images` and SHA-256 hash comparison; all four JPGs present, byte-identical to sources, and render at their `/images/...` URLs).
+**Status:** Complete (verified 2026-12-03 via `Get-ChildItem public/images` and SHA-256 hash comparison; all four JPGs present and byte-identical to sources). Renamed 2026-12-03 to URL-friendly kebab-case filenames; see the naming decision below.
 
 **Goal:** Make the four permitted reference images available to the Laravel app.
 
@@ -112,23 +112,25 @@ flowchart TD
 **Depends on:** Nothing.
 
 **Files:** Create `public/images/` and copy into it:
-- `MZ Logo.jpg`
-- `Badminton Court.jpg`
-- `Pickleball Court.jpg`
-- `G-Cash QR Code.jpg`
+- `mz-logo.jpg`
+- `badminton-court.jpg`
+- `pickleball-court.jpg`
+- `gcash-qr-code.jpg`
 
-All four source from `ref/mz-booking/src/assets/` with exact names and casing.
+All four source from `ref/mz-booking/src/assets/`, where the original names and casing are retained. On copy into `public/images/` they are renamed to lowercase kebab-case so the URLs need no percent-encoding.
+
+**Naming decision (2026-12-03):** Static assets served directly from `public/` use lowercase kebab-case filenames. The four JPGs are therefore stored as `mz-logo.jpg`, `badminton-court.jpg`, `pickleball-court.jpg`, and `gcash-qr-code.jpg`, and served at `/images/<name>` without `%20` encoding. The reference app's source files are unchanged; only the copies in `public/images/` are renamed.
 
 **Do:**
 1. Create `public/images/`.
-2. Copy only the four JPGs listed above.
+2. Copy only the four JPGs listed above, renaming each to its URL-friendly kebab-case name.
 3. Confirm no other reference files are copied — especially `.tsx`, `.ts`, `.css`, `.php`, `favicon.svg`, or `icons.svg`.
 
 **Acceptance criteria:**
-- All four files exist in `public/images/` and render correctly in a browser.
+- All four files exist in `public/images/` under their kebab-case names and render correctly in a browser.
 - `ref/mz-booking/` contributes no code to the new application.
 
-**Verify:** `Get-ChildItem public/images` in a terminal; open each image in a browser at `/images/<name with %20 for spaces>`.
+**Verify:** `Get-ChildItem public/images` in a terminal; open each image in a browser at `/images/mz-logo.jpg`, `/images/badminton-court.jpg`, `/images/pickleball-court.jpg`, and `/images/gcash-qr-code.jpg`.
 
 **Tests to write:** None.
 
@@ -491,7 +493,7 @@ All four source from `ref/mz-booking/src/assets/` with exact names and casing.
 
 **Do:**
 1. `AppShell` wraps all authenticated pages: fixed 254px sidebar on desktop, 76px topbar, centered `max-w-content` main area, and a minimal `© 2026 MZ Racquet Zone` footer.
-2. `Sidebar` shows the brand logo (`/images/MZ%20Logo.jpg`), navigation items (Book a Court, My Bookings with a count badge, Admin Dashboard, Point of Sale, Profile, Log out), and an account section. Hide staff/admin items for members using `auth.user.role`.
+2. `Sidebar` shows the brand logo (`/images/mz-logo.jpg`), navigation items (Book a Court, My Bookings with a count badge, Admin Dashboard, Point of Sale, Profile, Log out), and an account section. Hide staff/admin items for members using `auth.user.role`.
 3. `MobileDrawer`: at ≤650px, hide the sidebar, show a fixed mobile header with a hamburger toggle, an off-canvas drawer with overlay, Escape-to-close, and body scroll lock.
 4. `Topbar` shows the breadcrumb/page title and user avatar (falling back to initials).
 5. Use Wayfinder helpers from `@/routes/` and `@/actions/` for every link and form action. Regenerate helpers after adding controllers in Phase 2.
@@ -642,9 +644,9 @@ All four source from `ref/mz-booking/src/assets/` with exact names and casing.
 
 **Do:**
 1. `Create.tsx` manages wizard state (step 1–3, selected sport/date/slots) and renders `ProgressDots`. Changing sport or date clears selected slots (FR-07).
-2. `SportDateStep`: two sport cards with photo (`/images/Badminton%20Court.jpg`, `/images/Pickleball%20Court.jpg`), description, and current rate; a native date input with `min` set to today; a live summary card showing sport, date, rate, and available slot count.
+2. `SportDateStep`: two sport cards with photo (`/images/badminton-court.jpg`, `/images/pickleball-court.jpg`), description, and current rate; a native date input with `min` set to today; a live summary card showing sport, date, rate, and available slot count.
 3. `AvailabilityGrid`: time rows × court columns with sticky headers, colour-coded cells (`Available`, `Selected`, `Booked`, `Closed`), a legend, and horizontal scrolling on small screens. Booked/closed cells are disabled. The running total updates as `rate × selected slots`.
-4. `PaymentStep`: QR image (`/images/G-Cash%20QR%20Code.jpg`), copyable payee name/number/amount using `CopyButton`, the verification note, a dashed receipt dropzone (JPG/PNG/PDF), and the total summary. Submit via the Wayfinder `.form()` helper for `bookings.store`.
+4. `PaymentStep`: QR image (`/images/gcash-qr-code.jpg`), copyable payee name/number/amount using `CopyButton`, the verification note, a dashed receipt dropzone (JPG/PNG/PDF), and the total summary. Submit via the Wayfinder `.form()` helper for `bookings.store`.
 5. `BookingSummary`: sticky on desktop; becomes a fixed bottom sheet at ≤650px.
 6. On conflict error from the server, return to Step 2 with a clear message and refresh availability.
 
@@ -1043,7 +1045,7 @@ All four source from `ref/mz-booking/src/assets/` with exact names and casing.
 1. Compare each screen against `ref/mz-booking/` for layout, colours, typography, and spacing: login/sign-up, booking steps 1–3, My Bookings, admin dashboard, POS, profile, and restricted/empty states.
 2. Verify responsive behaviour at 1250px, 900px, 650px, and 480px, including the off-canvas sidebar and bottom-sheet summary.
 3. Confirm the four media assets render correctly.
-4. **Verify GCash payee details** (SRS Q2): the file named `G-Cash QR Code.jpg` may depict an InstaPay QR. Confirm the correct payee name, number, and QR image before launch; do not assume GCash branding.
+4. **Verify GCash payee details** (SRS Q2): the file named `gcash-qr-code.jpg` may depict an InstaPay QR. Confirm the correct payee name, number, and QR image before launch; do not assume GCash branding.
 5. Walk through a complete member booking → staff confirmation → POS sale → reversal cycle.
 
 **Acceptance criteria:**
