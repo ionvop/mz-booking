@@ -103,6 +103,8 @@ flowchart TD
 
 ### Step 0.2 — Copy approved media assets
 
+**Status:** Complete (verified 2026-12-03 via `Get-ChildItem public/images` and SHA-256 hash comparison; all four JPGs present, byte-identical to sources, and render at their `/images/...` URLs).
+
 **Goal:** Make the four permitted reference images available to the Laravel app.
 
 **Traces to:** SRS §8.4 (media assets to reuse).
