@@ -76,6 +76,8 @@ flowchart TD
 
 ### Step 0.1 — Switch fonts to DM Sans and Space Grotesk
 
+**Status:** Complete (verified 2026-12-03 via `npm run build`; manifest contains both families and no Instrument Sans references remain).
+
 **Goal:** Replace the starter's Instrument Sans with the proposal's specified typefaces.
 
 **Traces to:** NFR §7.1, SRS §8.1 (design tokens).
