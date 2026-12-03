@@ -138,6 +138,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 0.3 — Define Tailwind design tokens
 
+**Status:** Complete (verified 2026-12-03 via `npm run build` and `npm run check`; all palette, radius, and layout tokens are defined in `@theme` with no JavaScript config file).
+
 **Goal:** Encode the SRS design tokens as CSS-first Tailwind 4 theme variables.
 
 **Traces to:** NFR §7.1, SRS §8.1, §8.2.
