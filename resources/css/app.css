@@ -12,4 +12,23 @@
         'Space Grotesk', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+
+    --color-primary: #16a34a;
+    --color-dark: #15803d;
+    --color-ink: #111111;
+    --color-muted: #5f6b61;
+    --color-line: #dfe7df;
+    --color-page: #f5f7f5;
+    --color-card: #ffffff;
+    --color-success: #166534;
+    --color-error: #dc2626;
+    --color-error-bg: #fdf0f0;
+    --color-tint-1: #f0fdf4;
+    --color-tint-2: #e8f5e9;
+    --color-tint-3: #dcfce7;
+
+    --radius-card: 12px;
+    --container-content: 1250px;
+    --width-sidebar: 254px;
+    --height-topbar: 76px;
 }
