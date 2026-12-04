@@ -1,0 +1,57 @@
+export type Sport = 'Badminton' | 'Pickleball';
+
+export type Role = 'member' | 'staff' | 'admin';
+
+export type BookingStatus = 'Pending' | 'Confirmed' | 'Blocked' | 'Cancelled';
+
+export type PaymentMethod = 'Cash' | 'GCash' | 'Card';
+
+export type Slot = {
+    court: string;
+    time: string;
+};
+
+export type Booking = {
+    id: number;
+    user_id: number | null;
+    customer_name: string | null;
+    customer_email: string | null;
+    sport: Sport;
+    booking_date: string;
+    slots: Slot[];
+    amount: number;
+    status: BookingStatus;
+    receipt_path: string | null;
+    receipt_name: string | null;
+    block_reason: string | null;
+    created_at: string;
+    updated_at: string;
+};
+
+export type Product = {
+    id: string;
+    name: string;
+    category: string;
+    price: number;
+    active: boolean;
+    created_at: string;
+    updated_at: string;
+};
+
+export type PosSale = {
+    id: number;
+    staff_user_id: number;
+    customer_name: string | null;
+    payment_method: PaymentMethod;
+    total: number;
+    created_at: string;
+};
+
+export type PosSaleItem = {
+    id: number;
+    sale_id: number;
+    product_id: string;
+    product_name: string;
+    unit_price: number;
+    quantity: number;
+};
