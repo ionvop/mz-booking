@@ -1,14 +1,18 @@
+import type { Role } from './domain';
+
 export type User = {
     id: number;
-    name: string;
-    email: string;
-    avatar?: string;
+    username: string;
+    full_name: string | null;
+    email: string | null;
+    avatar_path: string | null;
+    role: Role;
+    notifications_enabled: boolean;
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
 };
 
 export type Auth = {
-    user: User;
+    user: User | null;
 };
