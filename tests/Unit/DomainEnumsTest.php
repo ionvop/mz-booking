@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\BookingSlotTime;
 use App\Enums\BookingStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\Sport;
@@ -8,15 +9,24 @@ test('sport_enum_exposes_expected_courts_and_default_rate', function () {
     expect(Sport::Badminton->value)->toBe('Badminton')
         ->and(Sport::Badminton->label())->toBe('Badminton')
         ->and(Sport::Badminton->rateSettingKey())->toBe('rate.badminton')
+        ->and(Sport::Badminton->closedCourtsSettingKey())->toBe('closed_courts.badminton')
         ->and(Sport::Badminton->courts())->toBe(['Court 01', 'Court 02', 'Court 03', 'Court 04'])
         ->and(Sport::Badminton->defaultRate())->toBe(170)
         ->and(Sport::Pickleball->value)->toBe('Pickleball')
         ->and(Sport::Pickleball->label())->toBe('Pickleball')
+        ->and(Sport::Pickleball->closedCourtsSettingKey())->toBe('closed_courts.pickleball')
         ->and(Sport::Pickleball->rateSettingKey())->toBe('rate.pickleball')
         ->and(Sport::Pickleball->courts())->toBe(['Court 01', 'Court 02'])
         ->and(Sport::Pickleball->defaultRate())->toBe(180);
 
     expect(Sport::cases())->toBe([Sport::Badminton, Sport::Pickleball]);
+});
+
+test('booking_slot_time_enum_exposes_sixteen_hourly_slots', function () {
+    expect(BookingSlotTime::times())->toBe([
+        '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00',
+        '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00',
+    ]);
 });
 
 test('booking_status_enum_matches_srs_values', function () {
