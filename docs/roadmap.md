@@ -436,6 +436,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 2.4 — Role-based access control
 
+**Status:** Complete (verified 2026-12-04 via `php artisan test --compact --filter=Authorisation`, `php artisan test --compact`, `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse --memory-limit=1G`, `npm run build`, `npm run check`, `npm run types:check`, `php artisan route:list -v`). Added `EnsureStaff`/`EnsureAdmin` middleware with `staff`/`admin` aliases, four policies registered in `AppServiceProvider`, and `UserPolicy::viewAvatar` replacing the inline avatar check. Routes are grouped by `auth`, `auth+staff`, and `auth+admin`; minimal `/staff` and `/admin` placeholder pages exercise the middleware over HTTP. Policy guard rails (cancellation, role changes, product/POS/admin abilities) are asserted directly via `Gate` in `tests/Feature/AuthorisationTest.php` until their endpoints arrive in Steps 4.x/5.x.
+
 **Goal:** Enforce member/staff/admin boundaries on the server for every protected action.
 
 **Traces to:** FR-06, FR-17, BR-15, SRS §3, NFR §7.3.
