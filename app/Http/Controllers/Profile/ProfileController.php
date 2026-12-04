@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Profile;
 
 use App\Enums\BookingStatus;
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Models\Booking;
@@ -112,10 +111,7 @@ class ProfileController extends Controller
         /** @var User $viewer */
         $viewer = $request->user();
 
-        abort_unless(
-            $viewer->is($user) || in_array($viewer->role, [UserRole::Staff, UserRole::Admin], true),
-            403
-        );
+        abort_unless($viewer->can('viewAvatar', $user), 403);
 
         $path = $user->avatar_path;
 
