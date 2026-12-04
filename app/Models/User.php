@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -13,15 +14,19 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property string $name
- * @property string $email
+ * @property string $username
+ * @property string|null $full_name
+ * @property string|null $email
+ * @property string|null $avatar_path
+ * @property UserRole $role
+ * @property bool $notifications_enabled
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['username', 'full_name', 'email', 'avatar_path', 'role', 'notifications_enabled', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -38,6 +43,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
+            'notifications_enabled' => 'boolean',
         ];
     }
 }
