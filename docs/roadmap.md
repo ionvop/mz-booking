@@ -470,6 +470,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 2.5 — Google sign-in (dependency approval gate)
 
+**Status:** Complete (verified 2026-12-04 via `php artisan test --compact --filter=Google`, `php artisan test --compact`, `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse --memory-limit=1G`, `npm run check`, `npm run types:check`, `npm run build`). Added `laravel/socialite` v5.33 with `google` service config and `GOOGLE_*` env placeholders. `GoogleAuthController` verifies Google's email claim, links existing users by verified email, creates new users with a unique derived username and null password, and imports avatars under the same JPG/PNG + 2 MB rules as manual uploads; all failures are logged and redirected with a readable message. Added `google.redirect` / `google.callback` routes and inline Google buttons on both auth screens (Step 3.2 may later extract them into shared components). A migration makes `users.password` nullable and `email_verified_at` fillable. Six Pest tests cover the flow.
+
 **Goal:** Add "Continue with Google" to login and registration screens.
 
 **Traces to:** FR-03, SRS §5.1, §5.6.
