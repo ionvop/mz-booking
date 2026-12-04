@@ -226,13 +226,13 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 1.2 — Create domain enums
 
+**Status:** Complete (verified 2026-12-04 via `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse --memory-limit=1G`, `php artisan test --compact`). `UserRole` was created early in Step 1.1 and already satisfies this step; `Sport`, `BookingStatus`, and `PaymentMethod` were added here. `Sport::rateSettingKey()` uses the singular `rate.*` convention from Step 1.5; Step 5.4's plural `rates.*` naming should be reconciled when that step is implemented.
+
 **Goal:** Represent fixed value sets as PHP enums for type safety.
 
 **Traces to:** SRS §5, BR-01, BR-04, BR-10, BR-11, BR-13.
 
 **Depends on:** Step 1.1.
-
-**Status:** Complete (verified 2026-12-04 via `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse --memory-limit=1G`, `php artisan test --compact`). `UserRole` was created early in Step 1.1 and already satisfies this step; `Sport`, `BookingStatus`, and `PaymentMethod` were added here. `Sport::rateSettingKey()` uses the singular `rate.*` convention from Step 1.5; Step 5.4's plural `rates.*` naming should be reconciled when that step is implemented.
 
 **Files:** Create `app/Enums/UserRole.php`, `app/Enums/Sport.php`, `app/Enums/BookingStatus.php`, `app/Enums/PaymentMethod.php`.
 
