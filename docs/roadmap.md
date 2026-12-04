@@ -347,6 +347,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 2.1 — Registration, login, and logout
 
+**Status:** Complete (verified 2026-12-04 via `php artisan test --compact --filter=Auth`, `php artisan test --compact`, `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse --memory-limit=1G`, `npm run check`, `npm run types:check`, `npm run build`). Added session-based registration, login, and logout with normalised usernames, hashed passwords, generic authentication errors, and a per-username/IP login limiter. `lang/en/auth.php` supplies the `auth.failed` and `auth.throttle` messages. Minimal placeholder pages (`auth/Login`, `auth/Register`, `bookings/Create`) and a placeholder `bookings.create` route were added so redirects resolve; Step 3.2 and Step 4.3 replace them with the designed UI.
+
 **Goal:** Provide session-based username/password authentication.
 
 **Traces to:** FR-01, FR-02, BR-12, NFR §7.3.
