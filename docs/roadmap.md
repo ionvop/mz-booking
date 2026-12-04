@@ -197,6 +197,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 1.1 — Extend the users table and User model
 
+**Status:** Complete (verified 2026-12-04 via `php artisan migrate:fresh --seed`, `php artisan test --compact`, `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse --memory-limit=1G`). `UserRole` was created early to satisfy the cast requirement; the legacy `name` column was dropped in favour of `full_name` to match SRS §5.1 and the Step 0.4 TypeScript contract.
+
 **Goal:** Add the account fields required by the SRS while preserving Laravel's auth defaults.
 
 **Traces to:** FR-01, FR-03, FR-05, FR-06, FR-15, SRS §5.1, BR-12.
