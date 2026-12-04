@@ -27,6 +27,17 @@ enum Sport: string
     }
 
     /**
+     * Get the settings key used to store this sport's closed courts.
+     */
+    public function closedCourtsSettingKey(): string
+    {
+        return match ($this) {
+            self::Badminton => 'closed_courts.badminton',
+            self::Pickleball => 'closed_courts.pickleball',
+        };
+    }
+
+    /**
      * Get the canonical court names for this sport.
      *
      * @return list<string>
