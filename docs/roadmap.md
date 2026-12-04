@@ -406,6 +406,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 2.3 — Profile view and update, including avatar upload
 
+**Status:** Complete (verified 2026-12-04 via `php artisan test --compact --filter=Profile`, `php artisan test --compact`, `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse --memory-limit=1G`, `npm run check`, `npm run types:check`, `npm run build`, and route-list checks). Added `UpdateProfileRequest` with name/email/avatar validation, `ProfileController` with `show`, `update`, and an authorised `avatar` streaming action, and named `profile.show`, `profile.update`, and `media.avatar` routes behind `auth`. Avatars are stored on the `local` disk under `storage/app/private/avatars/`; `local.serve` is now `false` so the only access path is `media.avatar` (owner or staff/admin). `HandleInertiaRequests::share()` now exposes explicit `auth.user` fields including `avatar_url`. A minimal `profile/Show` placeholder page was added and the Vite manifest rebuilt so the Inertia statistics test renders; the designed UI remains Step 7.2. Also fixed the app's guest redirect target (`login.show`) in `bootstrap/app.php`, which previously caused a 500 on unauthenticated access to any `auth` route.
+
 **Goal:** Let users view their profile facts and edit name, email, and avatar.
 
 **Traces to:** FR-05, SRS §5.1, §5.6, NFR §7.3.
