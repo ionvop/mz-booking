@@ -311,6 +311,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 1.5 — Create settings table and seed reference data
 
+**Status:** Complete (verified 2026-12-04 via `vendor/bin/pint --dirty --format agent`, `php artisan migrate:fresh --seed`, `php artisan test --compact`, `vendor/bin/phpstan analyse --memory-limit=1G`). Added `settings` with a string primary key and JSON-encoded `value`; `Setting::get()`/`Setting::set()` use native `json_encode`/`json_decode` so scalar rates and array court lists both round-trip. `ReferenceDataSeeder` seeds the four settings keys and the six reference products via `updateOrCreate`, and now replaces `ProductSeeder` in the default chain. `Sport::closedCourtsSettingKey()` mirrors `rateSettingKey()`; the singular `rate.*` convention is retained (reconcile Step 5.4's plural `rates.*` when that step is implemented). The 16 hourly slots live in the new `BookingSlotTime` enum; courts remain in `Sport::courts()` — both are code constants, not DB rows.
+
 **Goal:** Store admin-configurable rates and court closures, plus fixed reference data.
 
 **Traces to:** FR-16, SRS §5.5, BR-01, BR-03, BR-05, BR-07, §9.
