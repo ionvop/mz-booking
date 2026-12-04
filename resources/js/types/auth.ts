@@ -6,6 +6,7 @@ export type User = {
     full_name: string | null;
     email: string | null;
     avatar_path: string | null;
+    avatar_url: string | null;
     role: Role;
     notifications_enabled: boolean;
     email_verified_at: string | null;
