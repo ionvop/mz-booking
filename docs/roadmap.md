@@ -253,6 +253,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 1.3 — Create bookings and booking_slots tables
 
+**Status:** Complete (verified 2026-12-04 via `vendor/bin/pint --dirty --format agent`, `php artisan test --compact --filter=Booking`, `vendor/bin/phpstan analyse --memory-limit=1G`, `php artisan migrate:fresh --seed`, `php artisan test --compact`). Added a composite `bookings(sport, booking_date)` index for the single-query availability lookup and a `user()` relationship for later policy work; `user_id` uses `nullOnDelete` to preserve history. No-double-booking enforcement remains in the transactional service layer (Step 4.1).
+
 **Goal:** Model reservations with one row per slot so conflict checks are efficient and atomic.
 
 **Traces to:** FR-07…FR-11, FR-13, FR-14, SRS §5.2, BR-03, BR-04, BR-06, NFR §7.2.
