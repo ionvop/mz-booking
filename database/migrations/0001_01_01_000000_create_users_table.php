@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -17,7 +18,7 @@ return new class extends Migration
             $table->string('full_name')->nullable();
             $table->string('email')->nullable()->unique();
             $table->string('avatar_path')->nullable();
-            $table->string('role')->default('member');
+            $table->string('role')->default(UserRole::Member->value);
             $table->boolean('notifications_enabled')->default(false);
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
