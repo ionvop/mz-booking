@@ -21,12 +21,12 @@ use Illuminate\Support\Carbon;
  * @property UserRole $role
  * @property bool $notifications_enabled
  * @property Carbon|null $email_verified_at
- * @property string $password
+ * @property string|null $password
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['username', 'full_name', 'email', 'avatar_path', 'role', 'notifications_enabled', 'password'])]
+#[Fillable(['username', 'full_name', 'email', 'avatar_path', 'role', 'notifications_enabled', 'email_verified_at', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
