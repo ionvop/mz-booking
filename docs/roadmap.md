@@ -282,6 +282,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 1.4 — Create product and POS tables
 
+**Status:** Complete (verified 2026-12-04 via `vendor/bin/pint --dirty --format agent`, `php artisan migrate:fresh --seed`, `php artisan test --compact --filter=Pos`, `php artisan test --compact`, `vendor/bin/phpstan analyse --memory-limit=1G`). Added `products`, `pos_sales`, and `pos_sale_items` with snapshot line items; `product_id` uses `nullOnDelete` so historical sales survive product deletion, `sale_id` uses `cascadeOnDelete` for clean reversal, and `staff_user_id` uses `nullOnDelete` to preserve history. `ProductSeeder` owns the six reference products; Step 1.5's `ReferenceDataSeeder` must use `firstOrCreate`/`updateOrCreate` to avoid the unique-name conflict. Added a fourth test, `deleting_sale_removes_its_items`, to cover the reversal acceptance criterion.
+
 **Goal:** Model the catalogue, sales, and historical line items.
 
 **Traces to:** FR-18, FR-19, FR-20, SRS §5.3, §5.4, BR-08.
