@@ -17,6 +17,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(ReferenceDataSeeder::class);
+
         $staff = config('seeding.staff');
         $admin = config('seeding.admin');
 
@@ -37,7 +39,6 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call(BookingSeeder::class);
-        $this->call(ProductSeeder::class);
         $this->call(PosSaleSeeder::class);
     }
 
