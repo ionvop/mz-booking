@@ -35,6 +35,8 @@ class DatabaseSeeder extends Seeder
             email: is_string($admin['email'] ?? null) ? $admin['email'] : null,
             password: is_string($admin['password'] ?? null) && $admin['password'] !== '' ? $admin['password'] : null,
         );
+
+        $this->call(BookingSeeder::class);
     }
 
     /**
