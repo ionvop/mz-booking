@@ -165,6 +165,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 0.4 — Add shared domain types
 
+**Status:** Complete (verified 2026-12-04 via `npm run types:check`; domain types re-exported via `@/types`, strict `User` shape with no index signature, `Auth.user` nullable to match `HandleInertiaRequests::share()`).
+
 **Goal:** Define TypeScript types for the domain vocabulary used across all screens.
 
 **Traces to:** SRS §5, §7.4, NFR §7.4.
