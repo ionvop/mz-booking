@@ -379,6 +379,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 2.2 — Password change
 
+**Status:** Complete (verified 2026-12-04 via `php artisan test --compact --filter=Password`, `php artisan test --compact`, `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse --memory-limit=1G`, `php artisan route:list --name=profile.password.update -v`). Added a `ChangePasswordRequest` with `current_password` and confirmed `min:8` password validation, a `PasswordController::update()` that hashes and saves the new password, regenerates the CSRF token, and flashes `password.updated` without ending the session, and a named `profile.password.update` PUT route behind `auth`. The flash is backend-only for now; rendering the notification in React is deferred to Phase 3/6 as planned.
+
 **Goal:** Let a logged-in user change their password without losing their session.
 
 **Traces to:** FR-04.
