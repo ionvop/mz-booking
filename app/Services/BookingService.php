@@ -1,0 +1,270 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\BookingSlotTime;
+use App\Enums\BookingStatus;
+use App\Enums\Sport;
+use App\Events\BookingCreated;
+use App\Exceptions\BookingConflictException;
+use App\Models\Booking;
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+class BookingService
+{
+    /**
+     * Create a pending booking from validated member input.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    public function create(User $user, array $validated, UploadedFile $receipt): Booking
+    {
+        $sport = Sport::from((string) $validated['sport']);
+        $bookingDate = Carbon::parse((string) $validated['booking_date'])->toDateString();
+        $slots = $this->normaliseSlots($sport, $validated['slots']);
+
+        $this->assertDateNotPast($bookingDate);
+        $this->assertCourtsOpen($sport, $slots);
+
+        $receiptPath = Storage::disk('local')->putFile('receipts', $receipt);
+
+        abort_if($receiptPath === false, 500, 'The receipt could not be stored.');
+
+        try {
+            $booking = DB::transaction(function () use ($user, $sport, $bookingDate, $slots, $receiptPath, $receipt): Booking {
+                $this->assertSlotsAvailable($sport, $bookingDate, $slots);
+
+                $rate = $this->currentRate($sport);
+                $amount = $rate * count($slots);
+
+                $booking = Booking::query()->create([
+                    'user_id' => $user->id,
+                    'customer_name' => $user->full_name,
+                    'customer_email' => $user->email,
+                    'sport' => $sport,
+                    'booking_date' => $bookingDate,
+                    'amount' => $amount,
+                    'status' => BookingStatus::Pending,
+                    'receipt_path' => $receiptPath,
+                    'receipt_name' => $receipt->getClientOriginalName(),
+                ]);
+
+                $booking->slots()->createMany($slots);
+
+                return $booking;
+            });
+        } catch (Throwable $exception) {
+            Storage::disk('local')->delete($receiptPath);
+
+            throw $exception;
+        }
+
+        $this->dispatchCreatedEvent($booking);
+
+        return $booking;
+    }
+
+    /**
+     * Cancel a booking, freeing its slots while retaining it for audit.
+     */
+    public function cancel(User $user, Booking $booking): void
+    {
+        Gate::forUser($user)->authorize('cancel', $booking);
+
+        DB::transaction(function () use ($booking): void {
+            /** @var Booking $locked */
+            $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($locked->status, [BookingStatus::Pending, BookingStatus::Confirmed], true)) {
+                throw ValidationException::withMessages([
+                    'booking' => 'Only pending or confirmed bookings can be cancelled.',
+                ]);
+            }
+
+            $earliestSlotTime = $locked->slots()->min('time');
+
+            if (is_string($earliestSlotTime) && ! $locked->booking_date->copy()
+                ->setTimeFromTimeString($earliestSlotTime)->isFuture()) {
+                throw ValidationException::withMessages([
+                    'booking' => 'A booking cannot be cancelled once its first slot has started.',
+                ]);
+            }
+
+            $locked->update(['status' => BookingStatus::Cancelled]);
+            $booking->status = BookingStatus::Cancelled;
+        });
+    }
+
+    /**
+     * Change a booking's status, re-checking availability for active statuses.
+     */
+    public function updateStatus(Booking $booking, BookingStatus $status, ?string $reason, ?User $user = null): Booking
+    {
+        if ($user !== null) {
+            Gate::forUser($user)->authorize('updateStatus', $booking);
+        }
+
+        return DB::transaction(function () use ($booking, $status, $reason): Booking {
+            /** @var Booking $locked */
+            $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
+
+            if (in_array($status, [BookingStatus::Pending, BookingStatus::Confirmed], true)) {
+                $slots = $locked->slots()
+                    ->get()
+                    ->map(fn ($slot): array => [
+                        'court' => (string) $slot->court,
+                        'time' => (string) $slot->time,
+                    ])
+                    ->values()
+                    ->all();
+
+                $this->assertSlotsAvailable($locked->sport, $locked->booking_date->toDateString(), $slots, $locked->id);
+            }
+
+            $locked->update([
+                'status' => $status,
+                'block_reason' => $status === BookingStatus::Blocked ? $reason : null,
+            ]);
+
+            $booking->status = $status;
+            $booking->block_reason = $status === BookingStatus::Blocked ? $reason : null;
+
+            return $booking;
+        });
+    }
+
+    /**
+     * Normalise and de-duplicate the submitted slots.
+     *
+     * @return list<array{court: string, time: string}>
+     */
+    private function normaliseSlots(Sport $sport, mixed $slots): array
+    {
+        if (! is_array($slots)) {
+            throw ValidationException::withMessages(['slots' => 'The slots field must be an array.']);
+        }
+
+        $courts = $sport->courts();
+        $times = BookingSlotTime::times();
+        $normalised = [];
+
+        foreach ($slots as $slot) {
+            if (! is_array($slot)) {
+                throw ValidationException::withMessages(['slots' => 'Each slot must be an array.']);
+            }
+
+            $court = (string) ($slot['court'] ?? '');
+            $time = (string) ($slot['time'] ?? '');
+
+            if (! in_array($court, $courts, true) || ! in_array($time, $times, true)) {
+                throw ValidationException::withMessages([
+                    'slots' => 'One or more slots are invalid for the selected sport.',
+                ]);
+            }
+
+            $normalised[$court.'|'.$time] = ['court' => $court, 'time' => $time];
+        }
+
+        if ($normalised === []) {
+            throw ValidationException::withMessages(['slots' => 'At least one slot is required.']);
+        }
+
+        return array_values($normalised);
+    }
+
+    /**
+     * Reject dates before today (BR-02).
+     */
+    private function assertDateNotPast(string $bookingDate): void
+    {
+        if (Carbon::parse($bookingDate)->isBefore(Carbon::today())) {
+            throw ValidationException::withMessages([
+                'booking_date' => 'Bookings can only be made for today or a future date.',
+            ]);
+        }
+    }
+
+    /**
+     * Reject courts closed for the sport (BR-05).
+     *
+     * @param  list<array{court: string, time: string}>  $slots
+     */
+    private function assertCourtsOpen(Sport $sport, array $slots): void
+    {
+        $closedCourts = Setting::get($sport->closedCourtsSettingKey(), []);
+
+        if (! is_array($closedCourts)) {
+            return;
+        }
+
+        foreach ($slots as $slot) {
+            if (in_array($slot['court'], $closedCourts, true)) {
+                throw ValidationException::withMessages([
+                    'slots' => 'One or more selected courts are closed for this sport.',
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Reject slots already held by pending or confirmed bookings (BR-04, BR-06).
+     *
+     * @param  array<int, array{court: string, time: string}>  $slots
+     */
+    private function assertSlotsAvailable(Sport $sport, string $bookingDate, array $slots, ?int $excludeBookingId = null): void
+    {
+        $query = DB::table('booking_slots')
+            ->join('bookings', 'bookings.id', '=', 'booking_slots.booking_id')
+            ->where('bookings.sport', $sport->value)
+            ->whereDate('bookings.booking_date', $bookingDate)
+            ->whereIn('bookings.status', [BookingStatus::Pending->value, BookingStatus::Confirmed->value])
+            ->lockForUpdate();
+
+        if ($excludeBookingId !== null) {
+            $query->where('bookings.id', '!=', $excludeBookingId);
+        }
+
+        $query->where(function ($query) use ($slots): void {
+            foreach ($slots as $slot) {
+                $query->orWhere(function ($query) use ($slot): void {
+                    $query->where('booking_slots.court', $slot['court'])
+                        ->where('booking_slots.time', $slot['time']);
+                });
+            }
+        });
+
+        if ($query->exists()) {
+            throw new BookingConflictException('One or more selected slots are no longer available. Please choose different slots.');
+        }
+    }
+
+    /**
+     * Read the current hourly rate from settings (BR-07).
+     */
+    private function currentRate(Sport $sport): float
+    {
+        $rate = Setting::get($sport->rateSettingKey(), $sport->defaultRate());
+
+        return is_numeric($rate) ? (float) $rate : (float) $sport->defaultRate();
+    }
+
+    /**
+     * Dispatch the notification event after commit, never failing the booking.
+     */
+    private function dispatchCreatedEvent(Booking $booking): void
+    {
+        try {
+            BookingCreated::dispatch($booking);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+    }
+}
