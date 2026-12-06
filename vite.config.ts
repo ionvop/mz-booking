@@ -48,7 +48,6 @@ export default defineConfig({
             'ref/**',
             'tailwind.config.js',
             'resources/js/actions/**',
-            'resources/js/components/ui/*',
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
         ],
@@ -69,7 +68,6 @@ export default defineConfig({
             'composer.json',
             'docs/**',
             'ref/**',
-            'resources/js/components/ui/*',
             'resources/views/mail/*',
         ],
         sortTailwindcss: {
