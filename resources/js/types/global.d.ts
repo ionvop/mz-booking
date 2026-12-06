@@ -11,8 +11,12 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
-            sidebarOpen: boolean;
+            bookingsCount: number;
             [key: string]: unknown;
         };
+    }
+
+    export interface LayoutProps {
+        title?: string;
     }
 }
