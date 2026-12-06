@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Events\BookingCreated;
+use App\Listeners\HandleBookingCreated;
 use App\Models\Booking;
 use App\Models\PosSale;
 use App\Models\Product;
@@ -15,6 +17,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -41,6 +44,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(PosSale::class, PosSalePolicy::class);
         Gate::policy(Product::class, ProductPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
+
+        Event::listen(BookingCreated::class, HandleBookingCreated::class);
 
         RateLimiter::for('login', function (Request $request): Limit {
             return Limit::perMinute(5)->by(
