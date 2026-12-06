@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Booking;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -41,7 +42,9 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'bookingsCount' => 0,
+            'bookingsCount' => $user instanceof User
+                ? Booking::query()->where('user_id', $user->id)->count()
+                : 0,
             'auth' => [
                 'user' => $user instanceof User ? [
                     ...$user->toArray(),
