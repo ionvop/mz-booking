@@ -567,6 +567,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 3.3 — Shared UI primitives and restricted state
 
+**Status:** Complete (verified 2026-12-06 via `npm run check`, `npm run types:check`, `npm run build`). Created all ten primitives in `resources/js/components/ui/` plus a shared inline-SVG `icons.tsx` helper: `StatusBadge` (text + colour for all four statuses), `StatCard` (eyebrow, Space Grotesk value, optional context), `EmptyState` and `RestrictedState` (centred cards; the latter defaults to "Staff access required"), `Modal` (portal, Escape, overlay click, focus trap with focus restore, `useId`-linked title), `ToggleSwitch`, `CopyButton` (transient "Copied" with clipboard fallback and `aria-live`), `QuantityStepper`, `ProgressDots`, and `ReceiptViewer` (inline images, PDF iframe, link fallback). Added a global `:focus-visible` outline in `app.css`, refactored `profile/Show.tsx` to consume `StatCard`, `EmptyState`, and `StatusBadge` instead of duplicating their markup, and removed the `ui/*` lint/fmt ignores from `vite.config.ts` so the new files are covered by `npm run check`. `RestrictedState` is component-only; server middleware already returns 403 for direct staff/admin access. No new dependencies or tests (per step scope).
+
 **Goal:** Build reusable components that prevent duplicated markup across screens.
 
 **Traces to:** SRS §8.1, §8.3, NFR §7.1, §7.4.
