@@ -507,6 +507,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 3.1 — Application shell
 
+**Status:** Complete (verified 2026-12-06 via `php artisan wayfinder:generate --with-form --no-interaction`, `vendor/bin/pint --dirty --format agent`, `npm run check`, `npm run types:check`, `npm run build`). Created `AppShell`, `Sidebar`, `Topbar`, and `MobileDrawer` in `resources/js/components/` and applied `AppShell` as a persistent layout to the four authenticated placeholder pages (`bookings/Create`, `profile/Show`, `staff/Dashboard`, `admin/Dashboard`). Added a temporary `bookingsCount` shared prop (default 0) in `HandleInertiaRequests` and typed it in `global.d.ts`; removed the stale `sidebarOpen` declaration. Staff/admin navigation is gated by `auth.user.role`; My Bookings and Point of Sale render as disabled placeholders until their routes arrive in Steps 4.4 and Phase 6. `welcome.tsx` is retained as the guest landing page for the `home` route. The styled restricted state remains Step 3.3's scope; server-side middleware already returns 403 for direct URL access.
+
 **Goal:** Deliver the fixed sidebar, topbar, content area, footer, and mobile drawer.
 
 **Traces to:** FR-06, SRS §8.2, NFR §7.1.
