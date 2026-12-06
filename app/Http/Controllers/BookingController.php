@@ -78,8 +78,7 @@ class BookingController extends Controller
                 'receipt_url' => $booking->receipt_path
                     ? route('bookings.receipt', $booking)
                     : null,
-                'can_cancel' => $booking->status === BookingStatus::Pending
-                    || $booking->status === BookingStatus::Confirmed,
+                'can_cancel' => $this->canCancel($booking),
                 'cancel_url' => route('bookings.cancel', $booking),
                 'slots' => $booking->slots->map(fn ($slot): array => [
                     'court' => $slot->court,
@@ -89,6 +88,26 @@ class BookingController extends Controller
             ->all();
 
         return Inertia::render('bookings/Index', ['bookings' => $bookings]);
+    }
+
+    /**
+     * Determine whether the booking may still be cancelled by its owner.
+     */
+    private function canCancel(Booking $booking): bool
+    {
+        if (! in_array($booking->status, [BookingStatus::Pending, BookingStatus::Confirmed], true)) {
+            return false;
+        }
+
+        $earliestSlotTime = $booking->slots->min('time');
+
+        if (! is_string($earliestSlotTime)) {
+            return true;
+        }
+
+        return $booking->booking_date->copy()
+            ->setTimeFromTimeString($earliestSlotTime)
+            ->isFuture();
     }
 
     /**
