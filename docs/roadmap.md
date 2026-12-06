@@ -253,7 +253,7 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 1.3 — Create bookings and booking_slots tables
 
-**Status:** Complete (verified 2026-12-04 via `vendor/bin/pint --dirty --format agent`, `php artisan test --compact --filter=Booking`, `vendor/bin/phpstan analyse --memory-limit=1G`, `php artisan migrate:fresh --seed`, `php artisan test --compact`). Added a composite `bookings(sport, booking_date)` index for the single-query availability lookup and a `user()` relationship for later policy work; `user_id` uses `nullOnDelete` to preserve history. No-double-booking enforcement remains in the transactional service layer (Step 4.1).
+**Status:** Complete (verified 2026-12-04 via `vendor/bin/pint --dirty --format agent`, `php artisan test --compact --filter=Booking`, `vendor/bin/phpstan analyse --memory-limit=1G`, `php artisan migrate:fresh --seed`, `php artisan test --compact`). Added a composite `bookings(sport, booking_date)` index for the single-query availability lookup and a `user()` relationship for later policy work; `user_id` uses `nullOnDelete` to preserve history. No-double-booking enforcement is now provided by the transactional service layer (Step 4.1).
 
 **Goal:** Model reservations with one row per slot so conflict checks are efficient and atomic.
 
@@ -601,6 +601,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 *Depends on Phases 1–3. Delivers the core member experience and the most business-critical rules.*
 
 ### Step 4.1 — Booking service and server-side rules
+
+**Status:** Complete (verified 2026-12-06 via `php artisan test --compact --filter=Booking` — 19 tests, 103 assertions; `vendor/bin/pint --dirty --format agent`; `vendor/bin/phpstan analyse --memory-limit=1G`; `php artisan route:list --name=bookings`). Implemented `BookingService` with transactional create/cancel/updateStatus, `StoreBookingRequest`/`CancelBookingRequest`, `BookingController` with all five actions, and five named routes. Decisions: receipts capped at 5 MB (`max:5120`) because the SRS does not specify a size limit; `today_or_future` implemented as `after_or_equal:today`; `BookingCreated` event + no-op `HandleBookingCreated` listener registered as the Step 7.1 notification seam, dispatched after commit with best-effort error reporting. `bookings.index` renders a placeholder page until Step 4.4.
 
 **Goal:** Centralise all booking business logic in a tested service class.
 
