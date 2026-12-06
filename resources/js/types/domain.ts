@@ -6,6 +6,15 @@ export type BookingStatus = 'Pending' | 'Confirmed' | 'Blocked' | 'Cancelled';
 
 export type PaymentMethod = 'Cash' | 'GCash' | 'Card';
 
+export type AvailabilityState = 'Available' | 'Booked' | 'Closed';
+
+export type AvailabilityCell = {
+    court: string;
+    time: string;
+    state: AvailabilityState;
+    rate: number;
+};
+
 export type Slot = {
     court: string;
     time: string;
