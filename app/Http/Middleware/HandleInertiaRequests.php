@@ -41,6 +41,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'bookingsCount' => 0,
             'auth' => [
                 'user' => $user instanceof User ? [
                     ...$user->toArray(),
