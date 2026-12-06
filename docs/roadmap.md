@@ -734,6 +734,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 5.1 — Reservation management
 
+**Status:** Complete — 2026-12-06. Added `ReservationController` (SQL status filter, transition guard, conflict-to-validation conversion), `UpdateBookingStatusRequest`, two staff-guarded routes (`admin.bookings.index`, `admin.bookings.update`), a server-driven `ReservationsTable` with receipt/block modals, and 7 Pest tests. Verified: 7 Reservation tests / 57 assertions; full suite 75 tests / 700 assertions; Pint, PHPStan level 7, `npm run build`, `npm run check`, `npm run types:check` all pass.
+
 **Goal:** Let staff review and action all reservations.
 
 **Traces to:** FR-12, FR-13, BR-06, BR-11, SRS §8.3.
@@ -758,8 +760,6 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 **Verify:** `php artisan test --compact --filter=Reservation`; `vendor/bin/pint --dirty --format agent`; `npm run types:check`.
 
 **Tests to write:** `staff_can_confirm_pending_booking`, `staff_can_block_pending_booking_with_reason`, `staff_can_reset_booking_to_pending`, `status_change_to_confirmed_rejects_conflict`, `reservations_filter_by_status`, `member_cannot_access_reservations`.
-
-**Status:** Complete — 2026-12-06. Added `ReservationController` (SQL status filter, transition guard, conflict-to-validation conversion), `UpdateBookingStatusRequest`, two staff-guarded routes (`admin.bookings.index`, `admin.bookings.update`), a server-driven `ReservationsTable` with receipt/block modals, and 7 Pest tests. Verified: 7 Reservation tests / 57 assertions; full suite 75 tests / 700 assertions; Pint, PHPStan level 7, `npm run build`, `npm run check`, `npm run types:check` all pass.
 
 ---
 
