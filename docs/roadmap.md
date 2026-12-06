@@ -470,7 +470,7 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 2.5 — Google sign-in (dependency approval gate)
 
-**Status:** Complete (verified 2026-12-04 via `php artisan test --compact --filter=Google`, `php artisan test --compact`, `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse --memory-limit=1G`, `npm run check`, `npm run types:check`, `npm run build`). Added `laravel/socialite` v5.33 with `google` service config and `GOOGLE_*` env placeholders. `GoogleAuthController` verifies Google's email claim, links existing users by verified email, creates new users with a unique derived username and null password, and imports avatars under the same JPG/PNG + 2 MB rules as manual uploads; all failures are logged and redirected with a readable message. Added `google.redirect` / `google.callback` routes and inline Google buttons on both auth screens (Step 3.2 may later extract them into shared components). A migration makes `users.password` nullable and `email_verified_at` fillable. Six Pest tests cover the flow.
+**Status:** Complete (verified 2026-12-04 via `php artisan test --compact --filter=Google`, `php artisan test --compact`, `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse --memory-limit=1G`, `npm run check`, `npm run types:check`, `npm run build`). Added `laravel/socialite` v5.33 with `google` service config and `GOOGLE_*` env placeholders. `GoogleAuthController` verifies Google's email claim, links existing users by verified email, creates new users with a unique derived username and null password, and imports avatars under the same JPG/PNG + 2 MB rules as manual uploads; all failures are logged and redirected with a readable message. Added `google.redirect` / `google.callback` routes and inline Google buttons on both auth screens (extracted into the shared `GoogleButton` component in Step 3.2). A migration makes `users.password` nullable and `email_verified_at` fillable. Six Pest tests cover the flow.
 
 **Goal:** Add "Continue with Google" to login and registration screens.
 
@@ -537,6 +537,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 ---
 
 ### Step 3.2 — Authentication screens
+
+**Status:** Complete (verified 2026-12-06 via `npm run check`, `npm run types:check`, `npm run build`). Created `AuthCard` and `GoogleButton` in `resources/js/components/auth/` and refactored both auth pages to compose them. `AuthCard` supplies the centred ~430px card on the green-tinted background, logo, `MEMBER PORTAL` eyebrow, heading, description, general error box (auto-derived from non-field errors such as `errors.google`), Google button, "or" divider, and reduced padding at ≤480px; the pages retain `useForm` state, labelled inputs, inline field errors (now with `aria-invalid`/`aria-describedby`), submit buttons, and switch links. `GoogleButton` recreates the Google mark inline, links to the `google.redirect` Wayfinder route, and includes an optional `available` prop (default `true`) that renders a disabled button with a "coming soon" note when Google auth is unavailable. All copy uses "MZ Racquet Zone"; no "MatchPoint" wording remains in `resources/js`.
 
 **Goal:** Build the login and sign-up cards.
 
