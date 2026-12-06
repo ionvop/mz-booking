@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -45,6 +46,9 @@ Route::middleware('auth')->group(function (): void {
 
 Route::middleware(['auth', 'staff'])->group(function (): void {
     Route::inertia('/staff', 'staff/Dashboard')->name('staff.dashboard');
+
+    Route::get('/admin/bookings', [ReservationController::class, 'index'])->name('admin.bookings.index');
+    Route::patch('/admin/bookings/{booking}', [ReservationController::class, 'update'])->name('admin.bookings.update');
 });
 
 Route::middleware(['auth', 'admin'])->group(function (): void {
