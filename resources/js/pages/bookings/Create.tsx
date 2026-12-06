@@ -1,27 +1,23 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, setLayoutProps } from '@inertiajs/react';
 
-import { destroy as logout } from '@/actions/App/Http/Controllers/Auth/AuthenticatedSessionController';
+import AppShell from '@/components/AppShell';
 
 export default function Create() {
+    setLayoutProps({ title: 'Book a Court' });
+
     return (
         <>
             <Head title="Book a court" />
-            <main className="flex min-h-screen flex-col items-center justify-center bg-page px-4 py-12 text-center">
-                <h1 className="font-display text-3xl font-semibold text-ink">
+            <div className="rounded-card bg-card p-8 shadow-sm">
+                <h2 className="font-display text-2xl font-semibold text-ink">
                     Book a court
-                </h1>
+                </h2>
                 <p className="mt-3 text-muted">
                     The booking wizard is coming soon.
                 </p>
-                <Link
-                    href={logout()}
-                    method="post"
-                    as="button"
-                    className="mt-6 rounded-md border border-line px-4 py-2 text-sm text-ink"
-                >
-                    Log out
-                </Link>
-            </main>
+            </div>
         </>
     );
 }
+
+Create.layout = (page: React.ReactNode) => <AppShell>{page}</AppShell>;
