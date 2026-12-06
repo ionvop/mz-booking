@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\AvailabilityState;
+use App\Enums\BookingSlotTime;
+use App\Enums\BookingStatus;
+use App\Enums\Sport;
+use App\Models\Setting;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Builds a sport/date availability grid with a single booking query.
+ */
+class AvailabilityService
+{
+    /**
+     * Build the full court × time availability grid for a sport and date.
+     *
+     * @return list<array{court: string, time: string, state: value-of<AvailabilityState>, rate: float}>
+     */
+    public function for(Sport $sport, CarbonImmutable $date): array
+    {
+        $rate = $this->currentRate($sport);
+        $closedCourts = $this->closedCourts($sport);
+        $occupiedCells = $this->occupiedCells($sport, $date);
+
+        $cells = [];
+
+        foreach ($sport->courts() as $court) {
+            foreach (BookingSlotTime::times() as $time) {
+                $state = in_array($court, $closedCourts, true)
+                    ? AvailabilityState::Closed
+                    : (isset($occupiedCells[$court.'|'.$time])
+                        ? AvailabilityState::Booked
+                        : AvailabilityState::Available);
+
+                $cells[] = [
+                    'court' => $court,
+                    'time' => $time,
+                    'state' => $state->value,
+                    'rate' => $rate,
+                ];
+            }
+        }
+
+        return $cells;
+    }
+
+    /**
+     * Fetch the occupied court/time pairs in one joined query (BR-04, NFR §7.2).
+     *
+     * @return array<string, true>
+     */
+    private function occupiedCells(Sport $sport, CarbonImmutable $date): array
+    {
+        $rows = DB::table('booking_slots')
+            ->join('bookings', 'bookings.id', '=', 'booking_slots.booking_id')
+            ->where('bookings.sport', $sport->value)
+            ->whereDate('bookings.booking_date', $date->toDateString())
+            ->whereIn('bookings.status', [BookingStatus::Pending->value, BookingStatus::Confirmed->value])
+            ->select(['booking_slots.court', 'booking_slots.time'])
+            ->distinct()
+            ->get();
+
+        $occupiedCells = [];
+
+        foreach ($rows as $row) {
+            $occupiedCells[(string) $row->court.'|'.(string) $row->time] = true;
+        }
+
+        return $occupiedCells;
+    }
+
+    /**
+     * Read the current hourly rate from settings (BR-07).
+     */
+    private function currentRate(Sport $sport): float
+    {
+        $rate = Setting::get($sport->rateSettingKey(), $sport->defaultRate());
+
+        return is_numeric($rate) ? (float) $rate : (float) $sport->defaultRate();
+    }
+
+    /**
+     * Read the closed courts for the sport from settings (BR-05).
+     *
+     * @return list<string>
+     */
+    private function closedCourts(Sport $sport): array
+    {
+        $closedCourts = Setting::get($sport->closedCourtsSettingKey(), []);
+
+        if (! is_array($closedCourts)) {
+            return [];
+        }
+
+        $courts = [];
+
+        foreach ($closedCourts as $court) {
+            if (is_string($court)) {
+                $courts[] = $court;
+            }
+        }
+
+        return $courts;
+    }
+}
