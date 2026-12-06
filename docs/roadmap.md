@@ -640,6 +640,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 4.2 — Availability query
 
+**Status:** Complete (verified 2026-12-06 via `php artisan test --compact --filter=Availability` — 7 tests, 227 assertions; `php artisan test --compact` — 65 tests, 582 assertions; `vendor/bin/pint --dirty --format agent`; `vendor/bin/phpstan analyse --memory-limit=1G`; `npm run types:check`; `php artisan route:list --name=availability`). Implemented `AvailabilityService::for()` with one joined `booking_slots`/`bookings` query for occupied cells, plus two settings reads for rate and closed courts. `AvailabilityController::show()` returns `{"cells": [...]}` as JSON from the auth-protected `availability.show` route; `{sport}` uses implicit enum binding and `date` is a validated query parameter. Decisions: `Closed` takes precedence over `Booked` for a closed court (BR-05); `Selected` is a client-only wizard state and is excluded from the server enum; `whereDate()` is used because the `date` column stores a midnight time component. Added `AvailabilityState` enum and `AvailabilityCell`/`AvailabilityState` TypeScript types for Step 4.3. The single-query test counts only SQL touching `booking_slots`, treating settings reads as config lookups rather than per-cell queries. Wizard UI remains out of scope (Step 4.3).
+
 **Goal:** Return a sport/date availability grid in a single efficient query.
 
 **Traces to:** FR-08, BR-04, NFR §7.2.
