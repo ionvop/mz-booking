@@ -668,6 +668,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 4.3 — Booking wizard UI
 
+**Status:** Complete (verified 2026-12-06 via `npm run check`, `npm run types:check`, `npm run build`). Replaced the placeholder `bookings/Create` page with a three-step wizard: `Create.tsx` owns step/sport/date/slot state, renders `ProgressDots`, clears selected slots when sport or date changes, and fetches availability as JSON via Inertia v3 `useHttp` against the Wayfinder `availability.show` URL. Added `SportDateStep` (sport cards with photos/descriptions/live rates, native date input with `min`, live summary), `AvailabilityGrid` (sticky time × court table, four labelled cell states, legend, horizontal scrolling, running total), `PaymentStep` (QR, copyable payee details and amount, verification note, JPG/PNG/PDF dropzone, `useForm` + Wayfinder `store.form()` submission with only `sport`, `booking_date`, `slots`, `receipt`), and `BookingSummary` (sticky desktop card, fixed bottom sheet at ≤650px). Added `lib/booking.ts` for shared sport/time/currency metadata. Payee details use the reference values with a verify-before-launch note (SRS Q2). On a `slots` validation error the wizard returns to step 2, shows the conflict message, clears selections, and refreshes availability. No backend changes, new dependencies, or tests (per step scope).
+
 **Goal:** Deliver the three-step reservation wizard.
 
 **Traces to:** FR-07, FR-08, FR-09, SRS §8.3, NFR §7.1.
