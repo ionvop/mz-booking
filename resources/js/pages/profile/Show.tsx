@@ -1,6 +1,9 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
 
 import AppShell from '@/components/AppShell';
+import EmptyState from '@/components/ui/EmptyState';
+import StatCard from '@/components/ui/StatCard';
+import StatusBadge from '@/components/ui/StatusBadge';
 import type { Booking, User } from '@/types';
 
 type ProfileStatistics = {
@@ -35,28 +38,20 @@ export default function Show({ user, statistics, recent_bookings }: Props) {
                     <h2 className="font-display text-lg font-semibold text-ink">
                         Booking statistics
                     </h2>
-                    <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-                        <div>
-                            <dt className="text-sm text-muted">
-                                Total bookings
-                            </dt>
-                            <dd className="text-xl font-semibold text-ink">
-                                {statistics.total_bookings}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-sm text-muted">Confirmed</dt>
-                            <dd className="text-xl font-semibold text-ink">
-                                {statistics.confirmed_bookings}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-sm text-muted">Total spend</dt>
-                            <dd className="text-xl font-semibold text-ink">
-                                ₱{statistics.total_spend.toLocaleString()}
-                            </dd>
-                        </div>
-                    </dl>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                        <StatCard
+                            label="Total bookings"
+                            value={statistics.total_bookings}
+                        />
+                        <StatCard
+                            label="Confirmed"
+                            value={statistics.confirmed_bookings}
+                        />
+                        <StatCard
+                            label="Total spend"
+                            value={`₱${statistics.total_spend.toLocaleString()}`}
+                        />
+                    </div>
                 </div>
 
                 <div className="rounded-card bg-card p-8 shadow-sm">
@@ -64,9 +59,11 @@ export default function Show({ user, statistics, recent_bookings }: Props) {
                         Recent bookings
                     </h2>
                     {recent_bookings.length === 0 ? (
-                        <p className="mt-4 text-sm text-muted">
-                            No court reservations yet.
-                        </p>
+                        <EmptyState
+                            className="mt-4"
+                            title="No court reservations yet"
+                            description="Book a court to see your reservations here."
+                        />
                     ) : (
                         <ul className="mt-4 space-y-3">
                             {recent_bookings.map((booking) => (
@@ -77,9 +74,7 @@ export default function Show({ user, statistics, recent_bookings }: Props) {
                                     <span>
                                         {booking.sport} · {booking.booking_date}
                                     </span>
-                                    <span className="text-muted">
-                                        {booking.status}
-                                    </span>
+                                    <StatusBadge status={booking.status} />
                                 </li>
                             ))}
                         </ul>
