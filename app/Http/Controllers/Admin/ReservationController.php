@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\BookingStatus;
+use App\Exceptions\BookingConflictException;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateBookingStatusRequest;
+use App\Models\Booking;
+use App\Models\User;
+use App\Services\BookingService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ReservationController extends Controller
+{
+    /**
+     * Statuses each current status may transition to (BR-11).
+     *
+     * @var array<string, list<BookingStatus>>
+     */
+    private const ALLOWED_TRANSITIONS = [
+        'Pending' => [BookingStatus::Confirmed, BookingStatus::Blocked, BookingStatus::Cancelled],
+        'Confirmed' => [BookingStatus::Pending, BookingStatus::Cancelled],
+        'Blocked' => [BookingStatus::Pending],
+        'Cancelled' => [BookingStatus::Pending],
+    ];
+
+    public function __construct(public BookingService $bookings) {}
+
+    /**
+     * List all bookings, optionally filtered by status in SQL.
+     */
+    public function index(Request $request): Response
+    {
+        $requestedStatus = $request->query('status');
+        $status = is_string($requestedStatus) && $requestedStatus !== 'All'
+            ? BookingStatus::tryFrom($requestedStatus)
+            : null;
+
+        $query = Booking::query()->with(['user', 'slots']);
+
+        if ($status !== null) {
+            $query->where('status', $status->value);
+        }
+
+        $bookings = $query
+            ->orderByDesc('booking_date')
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn (Booking $booking): array => [
+                'id' => $booking->id,
+                'customer' => $booking->user->full_name
+                    ?? $booking->customer_name
+                    ?? $booking->customer_email
+                    ?? 'Walk-in',
+                'sport' => $booking->sport->value,
+                'booking_date' => $booking->booking_date->toDateString(),
+                'slots' => $booking->slots->map(fn ($slot): array => [
+                    'court' => $slot->court,
+                    'time' => $slot->time,
+                ])->all(),
+                'amount' => (float) $booking->amount,
+                'status' => $booking->status->value,
+                'block_reason' => $booking->block_reason,
+                'receipt_name' => $booking->receipt_name,
+                'receipt_url' => $booking->receipt_path
+                    ? route('bookings.receipt', $booking)
+                    : null,
+                'update_url' => route('admin.bookings.update', $booking),
+            ])
+            ->all();
+
+        return Inertia::render('admin/Dashboard', [
+            'bookings' => $bookings,
+            'status' => $status === null ? 'All' : $status->value,
+        ]);
+    }
+
+    /**
+     * Apply an allowed status change to a booking.
+     */
+    public function update(UpdateBookingStatusRequest $request, Booking $booking): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $target = BookingStatus::from($request->string('status')->toString());
+        $allowed = self::ALLOWED_TRANSITIONS[$booking->status->value];
+
+        if (! in_array($target, $allowed, true)) {
+            throw ValidationException::withMessages([
+                'status' => 'This status change is not allowed.',
+            ]);
+        }
+
+        try {
+            $this->bookings->updateStatus(
+                $booking,
+                $target,
+                $request->string('reason')->toString() ?: null,
+                $user
+            );
+        } catch (BookingConflictException $exception) {
+            throw ValidationException::withMessages([
+                $exception->field => $exception->getMessage(),
+            ]);
+        }
+
+        return back()->with('booking.status_updated', 'The booking status has been updated.');
+    }
+}
