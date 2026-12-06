@@ -3,7 +3,10 @@ import type { ReactNode } from 'react';
 
 import { destroy as logout } from '@/actions/App/Http/Controllers/Auth/AuthenticatedSessionController';
 import { dashboard as adminDashboard } from '@/routes/admin';
-import { create as bookingsCreate } from '@/routes/bookings';
+import {
+    create as bookingsCreate,
+    index as bookingsIndex,
+} from '@/routes/bookings';
 import { show as profileShow } from '@/routes/profile';
 import { dashboard as staffDashboard } from '@/routes/staff';
 import type { Role } from '@/types';
@@ -188,8 +191,10 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                 <NavLink
                     label="My Bookings"
                     icon="list"
+                    href={bookingsIndex.url()}
                     badge={bookingsCount}
-                    disabled
+                    active={component === 'bookings/Index'}
+                    onNavigate={onNavigate}
                 />
                 {role === 'staff' && (
                     <NavLink
