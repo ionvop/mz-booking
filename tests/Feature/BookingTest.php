@@ -12,6 +12,7 @@ use App\Services\BookingService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 
 test('booking_factory_creates_slots', function () {
     $booking = Booking::factory()->create();
@@ -262,6 +263,84 @@ test('cancellation_rejects_others_booking', function () {
     $this->actingAs($other)->put(route('bookings.cancel', $booking))->assertForbidden();
 
     expect($booking->refresh()->status)->toBe(BookingStatus::Pending);
+});
+
+test('my_bookings_lists_only_own_bookings', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+
+    $older = Booking::factory()->for($user)->create([
+        'booking_date' => '2026-12-10',
+        'receipt_path' => 'receipts/older.png',
+        'receipt_name' => 'older.png',
+    ]);
+    $newer = Booking::factory()->for($user)->create([
+        'booking_date' => '2026-12-20',
+    ]);
+    $foreign = Booking::factory()->for($other)->create([
+        'booking_date' => '2026-12-15',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('bookings.index'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('bookings/Index')
+            ->has('bookings', 2)
+            ->where('bookings.0.id', $newer->id)
+            ->where('bookings.0.sport', $newer->sport->value)
+            ->where('bookings.0.booking_date', '2026-12-20')
+            ->where('bookings.0.status', $newer->status->value)
+            ->where('bookings.0.amount', (int) $newer->amount)
+            ->where('bookings.0.receipt_name', null)
+            ->where('bookings.0.receipt_url', null)
+            ->where('bookings.0.can_cancel', true)
+            ->where('bookings.0.cancel_url', route('bookings.cancel', $newer))
+            ->has('bookings.0.slots', $newer->slots->count())
+            ->where('bookings.0.slots.0.court', $newer->slots->first()->court)
+            ->where('bookings.0.slots.0.time', $newer->slots->first()->time)
+            ->where('bookings.1.id', $older->id)
+            ->where('bookings.1.receipt_name', 'older.png')
+            ->where('bookings.1.receipt_url', route('bookings.receipt', $older))
+            ->etc()
+        );
+
+    expect(Booking::query()->whereKey($foreign->id)->exists())->toBeTrue();
+});
+
+test('my_bookings_shows_empty_state', function () {
+    $user = User::factory()->create();
+    Booking::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('bookings.index'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('bookings/Index')
+            ->has('bookings', 0)
+            ->etc()
+        );
+});
+
+test('booking_count_badge_matches_user_bookings', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+
+    Booking::factory()->for($user)->create();
+    Booking::factory()->confirmed()->for($user)->create();
+    Booking::factory()->cancelled()->for($user)->create();
+    Booking::factory()->blocked()->for($user)->create();
+    Booking::factory()->for($other)->create();
+    Booking::factory()->for($other)->create();
+
+    $this->actingAs($user)
+        ->get(route('bookings.index'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('bookings/Index')
+            ->where('bookingsCount', 4)
+            ->etc()
+        );
 });
 
 test('booking_status_update_rechecks_availability_and_records_reason', function () {
