@@ -700,6 +700,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 4.4 — My Bookings screen
 
+**Status:** Complete (verified 2026-12-06 via `php artisan test --compact --filter=Booking` — 22 tests, 164 assertions; `vendor/bin/pint --dirty --format agent`; `npm run check`; `npm run types:check`; `npm run build`). Replaced the placeholder `bookings/Index` with a table-like list built from `BookingRow` (sport, date, courts, times, amount, `StatusBadge`, receipt action/pending label, conditional Cancel), an `EmptyState` with a Book a Court action, and accessible `Modal` dialogs for inline `ReceiptViewer` preview and cancel confirmation. Cancel uses the Wayfinder `cancel` helper and refreshes `bookings` plus the shared `bookingsCount` via `router.reload`. `HandleInertiaRequests::share()` now counts all of the authenticated user's bookings (guests: 0), and the Sidebar "My Bookings" link is enabled with an active state. `BookingController::index()`'s `can_cancel` flag now mirrors `BookingPolicy::cancel()` by excluding bookings whose first slot has already started. Added the three named Pest tests. No new dependencies or schema changes.
+
 **Goal:** Let members review their reservations and cancel eligible ones.
 
 **Traces to:** FR-10, FR-11, SRS §8.3.
