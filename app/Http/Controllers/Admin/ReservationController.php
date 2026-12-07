@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\BookingSlotTime;
 use App\Enums\BookingStatus;
 use App\Enums\Sport;
+use App\Enums\UserRole;
 use App\Exceptions\BookingConflictException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreWalkInBookingRequest;
@@ -119,8 +120,26 @@ class ReservationController extends Controller
                 : [];
         }
 
+        /** @var User|null $actor */
+        $actor = $request->user();
+        $users = $actor?->role === UserRole::Admin
+            ? User::query()
+                ->select(['id', 'username', 'full_name', 'email', 'role'])
+                ->orderBy('username')
+                ->get()
+                ->map(fn (User $user): array => [
+                    'id' => $user->id,
+                    'username' => $user->username,
+                    'full_name' => $user->full_name,
+                    'email' => $user->email,
+                    'role' => $user->role->value,
+                ])
+                ->all()
+            : [];
+
         return Inertia::render('admin/Dashboard', [
             'bookings' => $bookings,
+            'users' => $users,
             'status' => $status === null ? 'All' : $status->value,
             'statistics' => $statistics,
             'slot_times' => BookingSlotTime::times(),
