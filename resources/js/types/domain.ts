@@ -38,7 +38,7 @@ export type Booking = {
 };
 
 export type Product = {
-    id: string;
+    id: number;
     name: string;
     category: string;
     price: number;
