@@ -158,6 +158,9 @@ export default function ProductManagement({ products }: Props) {
     }
 
     const sorted = sortProducts(products);
+    const categories = [...new Set(products.map((product) => product.category))]
+        .filter((category) => category.trim() !== '')
+        .sort((a, b) => a.localeCompare(b));
 
     return (
         <div className="space-y-6">
@@ -217,6 +220,7 @@ export default function ProductManagement({ products }: Props) {
                         <input
                             id="product-category"
                             type="text"
+                            list="product-category-options"
                             maxLength={100}
                             value={form.data.category}
                             onChange={(event) =>
@@ -232,6 +236,11 @@ export default function ProductManagement({ products }: Props) {
                             }
                             className={inputClass}
                         />
+                        <datalist id="product-category-options">
+                            {categories.map((category) => (
+                                <option key={category} value={category} />
+                            ))}
+                        </datalist>
                         {form.errors.category && (
                             <p
                                 id="product-category-error"
