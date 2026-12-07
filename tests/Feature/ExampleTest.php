@@ -1,7 +1,19 @@
 <?php
 
-test('returns a successful response', function () {
-    $response = $this->get(route('home'));
+use App\Enums\UserRole;
+use App\Models\User;
 
-    $response->assertOk();
+test('guest is redirected from home to login', function () {
+    $this->get(route('home'))
+        ->assertRedirect(route('login.show'));
 });
+
+test('authenticated users of every role are redirected from home to bookings', function (UserRole $role) {
+    $this->actingAs(User::factory()->create(['role' => $role]))
+        ->get(route('home'))
+        ->assertRedirect(route('bookings.create'));
+})->with([
+    'member' => UserRole::Member,
+    'staff' => UserRole::Staff,
+    'admin' => UserRole::Admin,
+]);
