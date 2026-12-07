@@ -49,11 +49,13 @@ export type Product = {
 
 export type PosSale = {
     id: number;
-    staff_user_id: number;
+    staff_user_id: number | null;
     customer_name: string | null;
     payment_method: PaymentMethod;
     total: number;
     created_at: string | null;
+    item_count: number;
+    staff: { full_name: string } | null;
     items: {
         product_name: string;
         unit_price: number;
