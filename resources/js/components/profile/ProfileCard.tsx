@@ -27,7 +27,7 @@ function getMemberSinceYear(createdAt: string): string {
 
     return Number.isNaN(createdAtDate.getTime())
         ? '—'
-        : String(createdAtDate.getUTCFullYear());
+        : String(createdAtDate.getFullYear());
 }
 
 export default function ProfileCard({ user }: ProfileCardProps) {
