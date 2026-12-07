@@ -164,8 +164,9 @@ export default function ReservationsTable({ bookings, status, statusUrl }: Props
                     description="No bookings match the selected status filter."
                 />
             ) : (
-                <div className="overflow-hidden rounded-card bg-card shadow-sm">
-                    <div className="hidden gap-4 border-b border-line bg-page/60 px-5 py-3 text-xs font-semibold tracking-wide text-muted uppercase lg:grid lg:grid-cols-[1.2fr_0.8fr_1fr_0.8fr_0.8fr_0.7fr_0.8fr_1.4fr]">
+                <div className="overflow-x-auto rounded-md border border-line">
+                    <div className="min-w-[920px]">
+                        <div className="hidden gap-4 border-b border-line bg-page/60 px-5 py-3 text-xs font-semibold tracking-wide text-muted uppercase lg:grid lg:grid-cols-[1.2fr_0.8fr_1fr_0.8fr_0.8fr_0.7fr_0.8fr_1.4fr]">
                         <span>Member / Customer</span>
                         <span>Sport</span>
                         <span>Court(s)</span>
@@ -251,6 +252,7 @@ export default function ReservationsTable({ bookings, status, statusUrl }: Props
                             </div>
                         );
                     })}
+                    </div>
                 </div>
             )}
 
