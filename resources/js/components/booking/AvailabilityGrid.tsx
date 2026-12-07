@@ -145,7 +145,7 @@ export default function AvailabilityGrid({
                             <tr key={time}>
                                 <th
                                     scope="row"
-                                    className="sticky left-0 z-10 min-w-36 border-r border-b border-line bg-tint-1 px-2 py-2 text-[11px] font-medium text-dark"
+                                    className="min-w-36 border-r border-b border-line bg-tint-1 px-2 py-2 text-[11px] font-medium text-dark min-[651px]:sticky min-[651px]:left-0 min-[651px]:z-10"
                                 >
                                     <span className="block whitespace-nowrap">
                                         {formatTimeRange(time)}
