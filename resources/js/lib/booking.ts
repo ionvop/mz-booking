@@ -79,6 +79,18 @@ export function formatTime(time: string): string {
     return `${displayHour}:${minutes} ${suffix}`;
 }
 
+export function formatTimeRange(time: string): string {
+    const [hours, minutes] = time.split(':');
+
+    if (hours === undefined || minutes === undefined) {
+        return time;
+    }
+
+    const endHour = String((Number(hours) + 1) % 24).padStart(2, '0');
+
+    return `${formatTime(time)} - ${formatTime(`${endHour}:${minutes}`)}`;
+}
+
 /** Format a peso amount for display in the wizard. */
 export function formatCurrency(amount: number): string {
     return `₱${amount.toLocaleString('en-PH', {
