@@ -109,11 +109,18 @@ export default function ScheduleControls({
                                         type="number"
                                         min="0"
                                         step="1"
-                                        value={form.data.rates[sport.value] ?? 0}
-                                        onChange={(event) =>
-                                            setRate(sport.value, event.target.value)
+                                        value={
+                                            form.data.rates[sport.value] ?? 0
                                         }
-                                        aria-invalid={rateError ? true : undefined}
+                                        onChange={(event) =>
+                                            setRate(
+                                                sport.value,
+                                                event.target.value,
+                                            )
+                                        }
+                                        aria-invalid={
+                                            rateError ? true : undefined
+                                        }
                                         aria-describedby={
                                             rateError
                                                 ? `rate-${sport.value}-error`
