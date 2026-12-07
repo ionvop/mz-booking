@@ -52,5 +52,5 @@ Route::middleware(['auth', 'staff'])->group(function (): void {
 });
 
 Route::middleware(['auth', 'admin'])->group(function (): void {
-    Route::inertia('/admin', 'admin/Dashboard')->name('admin.dashboard');
+    Route::get('/admin', [ReservationController::class, 'index'])->name('admin.dashboard');
 });
