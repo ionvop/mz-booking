@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Head, setLayoutProps, useHttp } from '@inertiajs/react';
 
 import { show as availabilityShow } from '@/routes/availability';
@@ -33,9 +33,14 @@ export default function Create() {
     );
     const [conflictMessage, setConflictMessage] = useState<string | null>(null);
 
-    const availability = useHttp<{ date: string }, AvailabilityResponse>({
-        date: '',
-    });
+    const availability = useHttp<Record<string, never>, AvailabilityResponse>(
+        {},
+    );
+    const availabilityRef = useRef(availability);
+
+    useEffect(() => {
+        availabilityRef.current = availability;
+    }, [availability]);
 
     const fetchAvailability = useCallback(() => {
         if (sport === null || date === '') {
@@ -43,7 +48,7 @@ export default function Create() {
             return;
         }
 
-        void availability.get(
+        void availabilityRef.current.get(
             availabilityShow.url(sport, { query: { date } }),
             {
                 onSuccess: (response) => {
@@ -75,7 +80,7 @@ export default function Create() {
                 },
             },
         );
-    }, [availability, date, sport]);
+    }, [date, sport]);
 
     useEffect(() => {
         fetchAvailability();
