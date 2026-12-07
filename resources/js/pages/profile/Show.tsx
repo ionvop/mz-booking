@@ -18,8 +18,12 @@ type ProfileStatistics = {
     total_spend: number;
 };
 
+type ProfileUser = User & {
+    has_password: boolean;
+};
+
 type Props = {
-    user: User;
+    user: ProfileUser;
     statistics: ProfileStatistics;
     recent_bookings: RecentBooking[];
 };
@@ -58,7 +62,7 @@ export default function Show({ user, statistics, recent_bookings }: Props) {
                         </div>
 
                         <AccountDetails user={user} />
-                        <PasswordChange />
+                        <PasswordChange hasPassword={user.has_password} />
 
                         {(user.role === 'staff' || user.role === 'admin') && (
                             <section className="rounded-card bg-card p-5 shadow-sm sm:p-6">
