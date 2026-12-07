@@ -242,6 +242,8 @@ test('cancellation_frees_slots', function () {
 });
 
 test('cancellation_rejects_started_slot', function () {
+    $this->travelTo(today()->setTime(9, 0));
+
     $user = User::factory()->create();
     $booking = Booking::factory()->for($user)->create([
         'booking_date' => today()->toDateString(),
