@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Profile;
 
 use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Profile\UpdateNotificationPreferenceRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Models\Booking;
 use App\Models\User;
@@ -101,6 +102,21 @@ class ProfileController extends Controller
         }
 
         return back()->with('profile.updated', 'Profile updated successfully.');
+    }
+
+    /**
+     * Update the authenticated user's booking notification preference.
+     */
+    public function updateNotifications(UpdateNotificationPreferenceRequest $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $user->update([
+            'notifications_enabled' => $request->boolean('notifications_enabled'),
+        ]);
+
+        return back()->with('profile.notifications.updated', 'Notification preference updated successfully.');
     }
 
     /**
