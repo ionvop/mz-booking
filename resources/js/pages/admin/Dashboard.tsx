@@ -110,58 +110,58 @@ export default function Dashboard({
                     )}
                 </div>
 
-                <div className="grid gap-5 lg:grid-cols-[1.55fr_0.85fr]">
-                    <section className="min-w-0 rounded-card border border-line bg-card p-5 sm:p-6">
-                        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-                            <div>
-                                <p className="text-[10px] font-bold tracking-widest text-muted uppercase">
-                                    Reservations
-                                </p>
-                                <h2 className="mt-1 font-display text-lg font-semibold text-ink">
-                                    Monitor bookings
-                                </h2>
-                            </div>
-                        </div>
-                        <ReservationsTable
-                            bookings={bookings}
-                            status={status}
-                            statusUrl={(value) =>
-                                isAdmin
-                                    ? adminDashboard.url({
-                                          query: { status: value },
-                                      })
-                                    : staffDashboard.url({
-                                          query: { status: value },
-                                      })
-                            }
-                        />
-                    </section>
-
-                    <section className="rounded-card border border-line bg-card p-5 sm:p-6">
+                <section className="min-w-0 rounded-card border border-line bg-card p-5 sm:p-6">
+                    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <p className="text-[10px] font-bold tracking-widest text-muted uppercase">
-                                Staff action
+                                Reservations
                             </p>
                             <h2 className="mt-1 font-display text-lg font-semibold text-ink">
-                                Book a court
+                                Monitor bookings
                             </h2>
                         </div>
-                        <p className="mt-3 text-sm leading-6 text-muted">
-                            Reserve a court for an in-person guest. Walk-in
-                            bookings are confirmed immediately.
-                        </p>
-                        <button
-                            type="button"
-                            onClick={() => setWalkInOpen(true)}
-                            className="mt-5 w-full rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-card hover:bg-dark"
-                        >
-                            Record walk-in booking
-                        </button>
-                    </section>
-                </div>
+                    </div>
+                    <ReservationsTable
+                        bookings={bookings}
+                        status={status}
+                        statusUrl={(value) =>
+                            isAdmin
+                                ? adminDashboard.url({
+                                      query: { status: value },
+                                  })
+                                : staffDashboard.url({
+                                      query: { status: value },
+                                  })
+                        }
+                    />
+                </section>
 
-                {isAdmin && (
-                    <div className="grid min-w-0 gap-5 lg:grid-cols-2">
+                <div className="grid min-w-0 gap-5 lg:grid-cols-2">
+                    <div className="flex min-w-0 flex-col gap-5">
+                        <section className="rounded-card border border-line bg-card p-5 sm:p-6">
+                            <div>
+                                <p className="text-[10px] font-bold tracking-widest text-muted uppercase">
+                                    Staff action
+                                </p>
+                                <h2 className="mt-1 font-display text-lg font-semibold text-ink">
+                                    Book a court
+                                </h2>
+                            </div>
+                            <p className="mt-3 text-sm leading-6 text-muted">
+                                Reserve a court for an in-person guest. Walk-in
+                                bookings are confirmed immediately.
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => setWalkInOpen(true)}
+                                className="mt-5 w-full rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-card hover:bg-dark"
+                            >
+                                Record walk-in booking
+                            </button>
+                        </section>
+                        {isAdmin && <UserRoleManagement users={users} />}
+                    </div>
+                    {isAdmin && (
                         <div className="min-w-0">
                             <ScheduleControls
                                 sports={sports}
@@ -169,11 +169,8 @@ export default function Dashboard({
                                 closedCourts={closed_courts}
                             />
                         </div>
-                        <div className="min-w-0">
-                            <UserRoleManagement users={users} />
-                        </div>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
 
             <Modal
