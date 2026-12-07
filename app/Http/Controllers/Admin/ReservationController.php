@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\BookingSlotTime;
 use App\Enums\BookingStatus;
+use App\Enums\Sport;
 use App\Exceptions\BookingConflictException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreWalkInBookingRequest;
 use App\Http\Requests\Admin\UpdateBookingStatusRequest;
 use App\Models\Booking;
 use App\Models\PosSale;
@@ -12,6 +15,7 @@ use App\Models\User;
 use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -91,11 +95,45 @@ class ReservationController extends Controller
             'total_pos_sales' => (float) PosSale::query()->sum('total'),
         ];
 
+        $sports = array_map(fn (Sport $sport): array => [
+            'value' => $sport->value,
+            'label' => $sport->label(),
+            'courts' => $sport->courts(),
+        ], Sport::cases());
+
         return Inertia::render('admin/Dashboard', [
             'bookings' => $bookings,
             'status' => $status === null ? 'All' : $status->value,
             'statistics' => $statistics,
+            'slot_times' => BookingSlotTime::times(),
+            'sports' => $sports,
         ]);
+    }
+
+    /**
+     * Record an in-person booking directly as confirmed (FR-14, BR-10).
+     */
+    public function walkIn(StoreWalkInBookingRequest $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        Gate::forUser($user)->authorize('createWalkIn', Booking::class);
+
+        try {
+            $this->bookings->createWalkIn(
+                $request->string('customer_name')->toString(),
+                Sport::from($request->string('sport')->toString()),
+                $request->string('date')->toString(),
+                $request->string('court')->toString(),
+                $request->string('time')->toString(),
+            );
+        } catch (BookingConflictException $exception) {
+            throw ValidationException::withMessages([
+                $exception->field => $exception->getMessage(),
+            ]);
+        }
+
+        return back()->with('booking.walk_in_created', 'The walk-in booking has been confirmed.');
     }
 
     /**
