@@ -97,23 +97,31 @@ export default function ScheduleControls({
                                 >
                                     {sport.label} hourly rate
                                 </label>
-                                <input
-                                    id={`rate-${sport.value}`}
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    value={form.data.rates[sport.value] ?? 0}
-                                    onChange={(event) =>
-                                        setRate(sport.value, event.target.value)
-                                    }
-                                    aria-invalid={rateError ? true : undefined}
-                                    aria-describedby={
-                                        rateError
-                                            ? `rate-${sport.value}-error`
-                                            : undefined
-                                    }
-                                    className={inputClass}
-                                />
+                                <div className="relative mt-1">
+                                    <span
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted"
+                                    >
+                                        ₱
+                                    </span>
+                                    <input
+                                        id={`rate-${sport.value}`}
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                        value={form.data.rates[sport.value] ?? 0}
+                                        onChange={(event) =>
+                                            setRate(sport.value, event.target.value)
+                                        }
+                                        aria-invalid={rateError ? true : undefined}
+                                        aria-describedby={
+                                            rateError
+                                                ? `rate-${sport.value}-error`
+                                                : undefined
+                                        }
+                                        className={`${inputClass.replace('mt-1 ', '')} pl-8`}
+                                    />
+                                </div>
                                 {rateError && (
                                     <p
                                         id={`rate-${sport.value}-error`}
