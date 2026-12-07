@@ -125,7 +125,7 @@ export default function AvailabilityGrid({
                         <tr>
                             <th
                                 scope="col"
-                                className="sticky top-0 left-0 z-20 min-w-24 border-r border-b border-line bg-tint-2 px-3 py-3 font-semibold text-dark"
+                                className="min-w-24 border-r border-b border-line bg-tint-2 px-3 py-3 font-semibold text-dark min-[651px]:sticky min-[651px]:top-0 min-[651px]:left-0 min-[651px]:z-20"
                             >
                                 Time
                             </th>
@@ -133,7 +133,7 @@ export default function AvailabilityGrid({
                                 <th
                                     key={court}
                                     scope="col"
-                                    className="sticky top-0 z-10 min-w-28 border-b border-line bg-tint-2 px-3 py-3 font-semibold text-dark"
+                                    className="min-w-28 border-b border-line bg-tint-2 px-3 py-3 font-semibold text-dark min-[651px]:sticky min-[651px]:top-0 min-[651px]:z-10"
                                 >
                                     {court}
                                 </th>
