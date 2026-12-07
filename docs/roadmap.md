@@ -765,6 +765,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 5.2 — Dashboard statistics
 
+**Status:** Complete (verified 2026-12-07 via `php artisan test --compact --filter=Dashboard`, `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse --memory-limit=1G`, `npm run types:check`, `npm run check`, `npm run build`). `ReservationController::index()` now returns a `statistics` prop computed with four SQL aggregates (`count`, `count where Pending`, `sum(amount) where Confirmed`, `sum(total)` on `pos_sales`); no full-table loads are used for the figures. `GET /admin` was converted from a bare `Route::inertia` to the same controller action so both dashboard URLs render identical, fully-populated data while retaining the admin-only middleware. The POS figure is sent to all dashboard viewers — members are excluded by the `staff`/`admin` route middleware. Reversal is a hard delete (Step 6.3), so all remaining `pos_sales` rows are non-reversed; no filter is needed. Four `StatCard`s render above the reservations table. Added `tests/Feature/DashboardTest.php` with the three named tests. Note: the full suite has one unrelated, pre-existing time-dependent failure in `cancellation_rejects_started_slot` (hardcoded `08:00` slot is no longer in the future after 08:00 local time).
+
 **Goal:** Show four headline figures using aggregate queries.
 
 **Traces to:** FR-12, NFR §7.2, SRS §8.3.
