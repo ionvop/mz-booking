@@ -57,10 +57,10 @@ test('dashboard_shows_correct_booking_and_sales_totals', function () {
     dashboardSale(500);
 
     $this->actingAs($staff)
-        ->get(route('admin.bookings.index'))
+        ->get(route('staff.dashboard'))
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('admin/Dashboard')
+            ->component('staff/Dashboard')
             ->where('statistics.total_bookings', 2)
             ->where('statistics.awaiting_confirmation', 1)
             ->where('statistics.confirmed_revenue', 340)
@@ -72,10 +72,10 @@ test('dashboard_shows_correct_booking_and_sales_totals', function () {
     dashboardSale(250);
 
     $this->actingAs($staff)
-        ->get(route('admin.bookings.index'))
+        ->get(route('staff.dashboard'))
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('admin/Dashboard')
+            ->component('staff/Dashboard')
             ->where('statistics.total_bookings', 3)
             ->where('statistics.awaiting_confirmation', 1)
             ->where('statistics.confirmed_revenue', 1000)
@@ -92,6 +92,6 @@ test('dashboard_hidden_from_members', function () {
         ->assertForbidden();
 
     $this->actingAs($member)
-        ->get(route('admin.bookings.index'))
+        ->get(route('staff.dashboard'))
         ->assertForbidden();
 });
