@@ -60,7 +60,8 @@ export default function Dashboard({
                             Booking dashboard
                         </h1>
                         <p className="mt-2 text-sm text-muted">
-                            Confirm reservations, manage availability, and control court rates.
+                            Confirm reservations, manage availability, and
+                            control court rates.
                         </p>
                     </div>
                     <span className="shrink-0 rounded-full bg-tint-3 px-3 py-2 text-[10px] font-bold tracking-widest text-success">
@@ -69,9 +70,11 @@ export default function Dashboard({
                 </div>
 
                 <div
-                    className={isAdmin
-                        ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-4'
-                        : 'grid grid-cols-2 gap-4'}
+                    className={
+                        isAdmin
+                            ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-4'
+                            : 'grid grid-cols-2 gap-4'
+                    }
                 >
                     <StatCard
                         label="Total bookings"
@@ -89,13 +92,17 @@ export default function Dashboard({
                         <>
                             <StatCard
                                 label="Confirmed revenue"
-                                value={formatCurrency(statistics.confirmed_revenue)}
+                                value={formatCurrency(
+                                    statistics.confirmed_revenue,
+                                )}
                                 context="Current bookings"
                                 className="border border-line shadow-none"
                             />
                             <StatCard
                                 label="Total POS sales"
-                                value={formatCurrency(statistics.total_pos_sales)}
+                                value={formatCurrency(
+                                    statistics.total_pos_sales,
+                                )}
                                 context="Completed sales"
                                 className="border border-line shadow-none"
                             />
@@ -118,9 +125,15 @@ export default function Dashboard({
                         <ReservationsTable
                             bookings={bookings}
                             status={status}
-                            statusUrl={(value) => isAdmin
-                                ? adminDashboard.url({ query: { status: value } })
-                                : staffDashboard.url({ query: { status: value } })}
+                            statusUrl={(value) =>
+                                isAdmin
+                                    ? adminDashboard.url({
+                                          query: { status: value },
+                                      })
+                                    : staffDashboard.url({
+                                          query: { status: value },
+                                      })
+                            }
                         />
                     </section>
 
@@ -134,7 +147,8 @@ export default function Dashboard({
                             </h2>
                         </div>
                         <p className="mt-3 text-sm leading-6 text-muted">
-                            Reserve a court for an in-person guest. Walk-in bookings are confirmed immediately.
+                            Reserve a court for an in-person guest. Walk-in
+                            bookings are confirmed immediately.
                         </p>
                         <button
                             type="button"
