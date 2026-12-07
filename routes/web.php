@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserRoleController;
@@ -49,6 +50,8 @@ Route::middleware('auth')->group(function (): void {
 Route::middleware(['auth', 'staff'])->group(function (): void {
     Route::inertia('/staff', 'staff/Dashboard')->name('staff.dashboard');
 
+    Route::get('/pos', [ProductController::class, 'index'])->name('pos.index');
+
     Route::get('/admin/bookings', [ReservationController::class, 'index'])->name('admin.bookings.index');
     Route::post('/admin/bookings/walk-in', [ReservationController::class, 'walkIn'])->name('admin.bookings.walk-in');
     Route::patch('/admin/bookings/{booking}', [ReservationController::class, 'update'])->name('admin.bookings.update');
@@ -58,4 +61,9 @@ Route::middleware(['auth', 'admin'])->group(function (): void {
     Route::get('/admin', [ReservationController::class, 'index'])->name('admin.dashboard');
     Route::patch('/admin/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
     Route::patch('/admin/users/{user}/role', [UserRoleController::class, 'update'])->name('admin.users.role');
+
+    Route::post('/admin/products', [ProductController::class, 'store'])->name('admin.products.store');
+    Route::patch('/admin/products/{product}', [ProductController::class, 'update'])->name('admin.products.update');
+    Route::delete('/admin/products/{product}', [ProductController::class, 'destroy'])->name('admin.products.destroy');
+    Route::patch('/admin/products/{product}/toggle-active', [ProductController::class, 'toggleActive'])->name('admin.products.toggle-active');
 });
