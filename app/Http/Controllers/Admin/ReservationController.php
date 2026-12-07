@@ -11,6 +11,7 @@ use App\Http\Requests\Admin\StoreWalkInBookingRequest;
 use App\Http\Requests\Admin\UpdateBookingStatusRequest;
 use App\Models\Booking;
 use App\Models\PosSale;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
@@ -101,12 +102,31 @@ class ReservationController extends Controller
             'courts' => $sport->courts(),
         ], Sport::cases());
 
+        /** @var array<string, float> $rates */
+        $rates = [];
+        /** @var array<string, list<string>> $closedCourts */
+        $closedCourts = [];
+
+        foreach (Sport::cases() as $sport) {
+            $rates[$sport->value] = (float) Setting::get(
+                $sport->rateSettingKey(),
+                $sport->defaultRate(),
+            );
+
+            $storedCourts = Setting::get($sport->closedCourtsSettingKey(), []);
+            $closedCourts[$sport->value] = is_array($storedCourts)
+                ? array_values(array_filter($storedCourts, 'is_string'))
+                : [];
+        }
+
         return Inertia::render('admin/Dashboard', [
             'bookings' => $bookings,
             'status' => $status === null ? 'All' : $status->value,
             'statistics' => $statistics,
             'slot_times' => BookingSlotTime::times(),
             'sports' => $sports,
+            'rates' => $rates,
+            'closed_courts' => $closedCourts,
         ]);
     }
 
