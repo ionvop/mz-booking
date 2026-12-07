@@ -53,7 +53,12 @@ export type PosSale = {
     customer_name: string | null;
     payment_method: PaymentMethod;
     total: number;
-    created_at: string;
+    created_at: string | null;
+    items: {
+        product_name: string;
+        unit_price: number;
+        quantity: number;
+    }[];
 };
 
 export type PosSaleItem = {
