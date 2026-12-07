@@ -1,6 +1,7 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
 
 import AppShell from '@/components/AppShell';
+import NotificationToggle from '@/components/profile/NotificationToggle';
 import EmptyState from '@/components/ui/EmptyState';
 import StatCard from '@/components/ui/StatCard';
 import StatusBadge from '@/components/ui/StatusBadge';
@@ -33,6 +34,20 @@ export default function Show({ user, statistics, recent_bookings }: Props) {
                         {user.full_name ?? user.username} · {user.role}
                     </p>
                 </div>
+
+                {(user.role === 'staff' || user.role === 'admin') && (
+                    <div className="rounded-card bg-card p-8 shadow-sm">
+                        <h2 className="font-display text-lg font-semibold text-ink">
+                            Notifications
+                        </h2>
+                        <div className="mt-4">
+                            <NotificationToggle
+                                enabled={user.notifications_enabled}
+                                email={user.email}
+                            />
+                        </div>
+                    </div>
+                )}
 
                 <div className="rounded-card bg-card p-8 shadow-sm">
                     <h2 className="font-display text-lg font-semibold text-ink">
