@@ -48,6 +48,7 @@ Route::middleware(['auth', 'staff'])->group(function (): void {
     Route::inertia('/staff', 'staff/Dashboard')->name('staff.dashboard');
 
     Route::get('/admin/bookings', [ReservationController::class, 'index'])->name('admin.bookings.index');
+    Route::post('/admin/bookings/walk-in', [ReservationController::class, 'walkIn'])->name('admin.bookings.walk-in');
     Route::patch('/admin/bookings/{booking}', [ReservationController::class, 'update'])->name('admin.bookings.update');
 });
 
