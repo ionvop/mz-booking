@@ -1006,6 +1006,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 7.2 — Profile screen
 
+**Status:** Implemented (automated checks passed 2026-12-07; manual in-browser review pending).
+
 **Goal:** Deliver the full profile page described in SRS §8.3.
 
 **Traces to:** FR-05, SRS §8.3.
