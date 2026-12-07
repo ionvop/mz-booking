@@ -883,6 +883,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 6.1 — Product catalogue management
 
+**Status:** Complete (verified 2026-12-07 via `php artisan test --compact --filter=Product` — 9 tests passed; `vendor/bin/pint --dirty --format agent`; `npm run types:check`; `npm run build`). Added a staff-facing `pos.index` route rendering `pos/Index` with the full catalogue; all four `admin.products.*` mutations are admin-only via `EnsureAdmin` and `ProductPolicy::manage`. Hidden products remain in the catalogue for restoration.
+
 **Goal:** Let admins add, edit, hide/show, and delete products.
 
 **Traces to:** FR-18, SRS §5.3, BR-15.
@@ -905,8 +907,6 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 **Verify:** `php artisan test --compact --filter=Product`; `vendor/bin/pint --dirty --format agent`; `npm run types:check`.
 
 **Tests to write:** `admin_can_create_product`, `admin_can_edit_product`, `admin_can_hide_and_show_product`, `admin_can_delete_product`, `product_requires_non_negative_price`, `staff_cannot_manage_products`.
-
-**Status:** Complete (verified 2026-12-07 via `php artisan test --compact --filter=Product` — 9 tests passed; `vendor/bin/pint --dirty --format agent`; `npm run types:check`; `npm run build`). Added a staff-facing `pos.index` route rendering `pos/Index` with the full catalogue; all four `admin.products.*` mutations are admin-only via `EnsureAdmin` and `ProductPolicy::manage`. Hidden products remain in the catalogue for restoration.
 
 ---
 
