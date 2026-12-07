@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Profile;
 
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -22,8 +23,13 @@ class ChangePasswordRequest extends FormRequest
      */
     public function rules(): array
     {
+        $user = $this->user();
+        $currentPasswordRules = $user instanceof User && $user->password === null
+            ? ['nullable']
+            : ['required', 'current_password'];
+
         return [
-            'current_password' => ['required', 'current_password'],
+            'current_password' => $currentPasswordRules,
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }
