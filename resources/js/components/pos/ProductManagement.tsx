@@ -275,7 +275,9 @@ export default function ProductManagement({ products }: Props) {
                                 onChange={(event) =>
                                     form.setData('price', event.target.value)
                                 }
-                                aria-invalid={form.errors.price ? true : undefined}
+                                aria-invalid={
+                                    form.errors.price ? true : undefined
+                                }
                                 aria-describedby={
                                     form.errors.price
                                         ? 'product-price-error'
@@ -460,13 +462,17 @@ export default function ProductManagement({ products }: Props) {
                                                                 value={
                                                                     editDraft.price
                                                                 }
-                                                                onChange={(event) =>
-                                                                    setEditDraft({
-                                                                        ...editDraft,
-                                                                        price: event
-                                                                            .target
-                                                                            .value,
-                                                                    })
+                                                                onChange={(
+                                                                    event,
+                                                                ) =>
+                                                                    setEditDraft(
+                                                                        {
+                                                                            ...editDraft,
+                                                                            price: event
+                                                                                .target
+                                                                                .value,
+                                                                        },
+                                                                    )
                                                                 }
                                                                 aria-invalid={
                                                                     editErrors.price
