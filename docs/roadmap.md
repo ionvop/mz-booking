@@ -282,7 +282,7 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 1.4 — Create product and POS tables
 
-**Status:** Complete (verified 2026-12-04 via `vendor/bin/pint --dirty --format agent`, `php artisan migrate:fresh --seed`, `php artisan test --compact --filter=Pos`, `php artisan test --compact`, `vendor/bin/phpstan analyse --memory-limit=1G`). Added `products`, `pos_sales`, and `pos_sale_items` with snapshot line items; `product_id` uses `nullOnDelete` so historical sales survive product deletion, `sale_id` uses `cascadeOnDelete` for clean reversal, and `staff_user_id` uses `nullOnDelete` to preserve history. `ProductSeeder` owns the six reference products; Step 1.5's `ReferenceDataSeeder` must use `firstOrCreate`/`updateOrCreate` to avoid the unique-name conflict. Added a fourth test, `deleting_sale_removes_its_items`, to cover the reversal acceptance criterion.
+**Status:** Complete (verified 2026-12-04 via `vendor/bin/pint --dirty --format agent`, `php artisan migrate:fresh --seed`, `php artisan test --compact --filter=Pos`, `php artisan test --compact`, `vendor/bin/phpstan analyse --memory-limit=1G`). Added `products`, `pos_sales`, and `pos_sale_items` with snapshot line items; `product_id` uses `nullOnDelete` so historical sales survive product deletion, `sale_id` uses `cascadeOnDelete` for clean reversal, and `staff_user_id` uses `nullOnDelete` to preserve history. Step 1.5's `ReferenceDataSeeder` owns the six reference products and uses `updateOrCreate` to avoid duplicate catalogue entries. Added a fourth test, `deleting_sale_removes_its_items`, to cover the reversal acceptance criterion.
 
 **Goal:** Model the catalogue, sales, and historical line items.
 
@@ -290,7 +290,7 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 **Depends on:** Step 1.2.
 
-**Files:** Create migrations for `products`, `pos_sales`, `pos_sale_items`; create `app/Models/Product.php`, `app/Models/PosSale.php`, `app/Models/PosSaleItem.php`, factories `ProductFactory.php`, `PosSaleFactory.php`, and seeders `ProductSeeder.php`, `PosSaleSeeder.php`.
+**Files:** Create migrations for `products`, `pos_sales`, `pos_sale_items`; create `app/Models/Product.php`, `app/Models/PosSale.php`, `app/Models/PosSaleItem.php`, factories `ProductFactory.php`, `PosSaleFactory.php`, and seeder `PosSaleSeeder.php`.
 
 **Do:**
 1. `products`: `name` (string), `category` (string), `price` (decimal 10,2), `active` (boolean, default true), timestamps. Add a unique index on `name` to prevent duplicate catalogue entries.
@@ -311,7 +311,7 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 1.5 — Create settings table and seed reference data
 
-**Status:** Complete (verified 2026-12-04 via `vendor/bin/pint --dirty --format agent`, `php artisan migrate:fresh --seed`, `php artisan test --compact`, `vendor/bin/phpstan analyse --memory-limit=1G`). Added `settings` with a string primary key and JSON-encoded `value`; `Setting::get()`/`Setting::set()` use native `json_encode`/`json_decode` so scalar rates and array court lists both round-trip. `ReferenceDataSeeder` seeds the four settings keys and the six reference products via `updateOrCreate`, and now replaces `ProductSeeder` in the default chain. `Sport::closedCourtsSettingKey()` mirrors `rateSettingKey()`; the singular `rate.*` convention is retained (reconcile Step 5.4's plural `rates.*` when that step is implemented). The 16 hourly slots live in the new `BookingSlotTime` enum; courts remain in `Sport::courts()` — both are code constants, not DB rows.
+**Status:** Complete (verified 2026-12-04 via `vendor/bin/pint --dirty --format agent`, `php artisan migrate:fresh --seed`, `php artisan test --compact`, `vendor/bin/phpstan analyse --memory-limit=1G`). Added `settings` with a string primary key and JSON-encoded `value`; `Setting::get()`/`Setting::set()` use native `json_encode`/`json_decode` so scalar rates and array court lists both round-trip. `ReferenceDataSeeder` is the sole reference-data seeder: it seeds the four settings keys and the six reference products via `updateOrCreate`. `Sport::closedCourtsSettingKey()` mirrors `rateSettingKey()`; the singular `rate.*` convention is retained (reconcile Step 5.4's plural `rates.*` when that step is implemented). The 16 hourly slots live in the new `BookingSlotTime` enum; courts remain in `Sport::courts()` — both are code constants, not DB rows.
 
 **Goal:** Store admin-configurable rates and court closures, plus fixed reference data.
 
