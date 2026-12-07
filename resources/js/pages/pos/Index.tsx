@@ -5,17 +5,25 @@ import AppShell from '@/components/AppShell';
 import Cart, { type CartItem } from '@/components/pos/Cart';
 import ProductGrid from '@/components/pos/ProductGrid';
 import ProductManagement from '@/components/pos/ProductManagement';
+import SalesHistory from '@/components/pos/SalesHistory';
 import { formatCurrency } from '@/lib/booking';
 import type { PaymentMethod, PosSale, Product } from '@/types';
 
 type Props = {
     products: Product[];
     sales: PosSale[];
+    sales_total: number;
+    date: string | null;
 };
 
 const PAYMENT_METHODS: PaymentMethod[] = ['Cash', 'GCash', 'Card'];
 
-export default function PosIndex({ products, sales }: Props) {
+export default function PosIndex({
+    products,
+    sales,
+    sales_total,
+    date,
+}: Props) {
     const isAdmin = usePage().props.auth.user?.role === 'admin';
     const [cart, setCart] = useState<CartItem[]>([]);
     const [confirmation, setConfirmation] = useState<string | null>(null);
@@ -57,7 +65,7 @@ export default function PosIndex({ products, sales }: Props) {
     function completeSale(total: number): void {
         setCart([]);
         setConfirmation(`Sale recorded for ${formatCurrency(total)}.`);
-        router.reload({ only: ['sales'] });
+        router.reload({ only: ['sales', 'sales_total'] });
     }
 
     return (
@@ -93,47 +101,12 @@ export default function PosIndex({ products, sales }: Props) {
                     />
                 </div>
 
-                <section className="rounded-card border border-line bg-card p-5 shadow-sm">
-                    <p className="text-[10px] font-semibold tracking-widest text-primary uppercase">
-                        Transactions
-                    </p>
-                    <h2 className="font-display text-xl font-semibold text-ink">
-                        Recent sales
-                    </h2>
-                    {sales.length === 0 ? (
-                        <p className="mt-4 text-sm text-muted">
-                            No sales recorded yet.
-                        </p>
-                    ) : (
-                        <ul className="mt-4 divide-y divide-line">
-                            {sales.map((sale) => (
-                                <li
-                                    key={sale.id}
-                                    className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
-                                >
-                                    <div>
-                                        <p className="font-semibold text-ink">
-                                            #{sale.id} ·{' '}
-                                            {sale.customer_name ?? 'Walk-in'}
-                                        </p>
-                                        <p className="text-xs text-muted">
-                                            {sale.payment_method} ·{' '}
-                                            {sale.items.reduce(
-                                                (count, item) =>
-                                                    count + item.quantity,
-                                                0,
-                                            )}{' '}
-                                            items
-                                        </p>
-                                    </div>
-                                    <span className="font-semibold text-ink">
-                                        {formatCurrency(sale.total)}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </section>
+                <SalesHistory
+                    sales={sales}
+                    salesTotal={sales_total}
+                    date={date}
+                    isAdmin={isAdmin}
+                />
 
                 {isAdmin && <ProductManagement products={products} />}
             </div>
