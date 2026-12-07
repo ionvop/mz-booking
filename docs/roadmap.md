@@ -851,6 +851,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 5.5 — Role assignment endpoint
 
+**Status:** Complete (verified 2026-12-07 via `php artisan test --compact --filter=Role` — 6 tests / 40 assertions; `vendor/bin/pint --dirty --format agent`; `vendor/bin/phpstan analyse --memory-limit=1G`; `npm run types:check`; full suite 94 tests / 856 assertions). Added `UpdateUserRoleRequest` (required `role` validated with `Rule::enum(UserRole::class)`), `UserRoleController::update()` (authorises via `UserPolicy::changeRole`, surfaces denials as a `role` field error, persists the new role, redirects back with a flash message), and the named `admin.users.role` PATCH route behind `EnsureAdmin`. Five Pest tests in `UserRoleTest` cover promotion/demotion across all three roles, the last-admin guard rail (including self-demotion), staff/member/guest rejection, role changes taking effect on the next request, and invalid role input. The admin UI remains deferred to Step 7.3.
+
 **Goal:** Provide the server-side capability for admins to change user roles.
 
 **Traces to:** FR-17, BR-15, SRS §3.
