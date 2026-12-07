@@ -912,6 +912,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 6.2 — Record a sale
 
+**Status:** Complete (verified 2026-12-07 via `php artisan test --compact --filter=Sale` — 12 tests passed; full suite 108 tests passed; `vendor/bin/pint --dirty --format agent`; `vendor/bin/phpstan analyse --memory-limit=1G`; `npm run types:check`; `npm run check`; `npm run build`). Added `PosService::createSale()` with a transaction that loads active catalogue prices, computes the total server-side, and snapshots product names and prices. `StoreSaleRequest` accepts no client prices and rejects hidden products. `PosController` now owns `pos.index` (catalogue + minimal recent-sales list) and `pos.sales.store` behind `EnsureStaff` + `PosSalePolicy::create`. The POS page uses Wayfinder `.form()` submission, clears the cart, shows a total confirmation, and refreshes history. Full dated history and reversal remain in Step 6.3.
+
 **Goal:** Let staff record in-club sales with server-authoritative totals.
 
 **Traces to:** FR-19, BR-08, BR-15, SRS §5.4.
