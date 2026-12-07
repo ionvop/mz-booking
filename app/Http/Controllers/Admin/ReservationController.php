@@ -137,7 +137,11 @@ class ReservationController extends Controller
                 ->all()
             : [];
 
-        return Inertia::render('admin/Dashboard', [
+        $component = $actor?->role === UserRole::Staff
+            ? 'staff/Dashboard'
+            : 'admin/Dashboard';
+
+        return Inertia::render($component, [
             'bookings' => $bookings,
             'users' => $users,
             'status' => $status === null ? 'All' : $status->value,
