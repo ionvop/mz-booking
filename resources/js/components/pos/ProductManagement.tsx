@@ -259,23 +259,31 @@ export default function ProductManagement({ products }: Props) {
                         >
                             Price
                         </label>
-                        <input
-                            id="product-price"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={form.data.price}
-                            onChange={(event) =>
-                                form.setData('price', event.target.value)
-                            }
-                            aria-invalid={form.errors.price ? true : undefined}
-                            aria-describedby={
-                                form.errors.price
-                                    ? 'product-price-error'
-                                    : undefined
-                            }
-                            className={inputClass}
-                        />
+                        <div className="relative mt-1">
+                            <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted"
+                            >
+                                ₱
+                            </span>
+                            <input
+                                id="product-price"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={form.data.price}
+                                onChange={(event) =>
+                                    form.setData('price', event.target.value)
+                                }
+                                aria-invalid={form.errors.price ? true : undefined}
+                                aria-describedby={
+                                    form.errors.price
+                                        ? 'product-price-error'
+                                        : undefined
+                                }
+                                className={`${inputClass.replace('mt-1 ', '')} pl-8`}
+                            />
+                        </div>
                         {form.errors.price && (
                             <p
                                 id="product-price-error"
@@ -437,31 +445,37 @@ export default function ProductManagement({ products }: Props) {
                                             <td className="px-4 py-3">
                                                 {isEditing ? (
                                                     <>
-                                                        <input
-                                                            aria-label={`Price for ${product.name}`}
-                                                            type="number"
-                                                            min="0"
-                                                            step="0.01"
-                                                            value={
-                                                                editDraft.price
-                                                            }
-                                                            onChange={(event) =>
-                                                                setEditDraft({
-                                                                    ...editDraft,
-                                                                    price: event
-                                                                        .target
-                                                                        .value,
-                                                                })
-                                                            }
-                                                            aria-invalid={
-                                                                editErrors.price
-                                                                    ? true
-                                                                    : undefined
-                                                            }
-                                                            className={
-                                                                inputClass
-                                                            }
-                                                        />
+                                                        <div className="relative mt-1">
+                                                            <span
+                                                                aria-hidden="true"
+                                                                className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted"
+                                                            >
+                                                                ₱
+                                                            </span>
+                                                            <input
+                                                                aria-label={`Price for ${product.name}`}
+                                                                type="number"
+                                                                min="0"
+                                                                step="0.01"
+                                                                value={
+                                                                    editDraft.price
+                                                                }
+                                                                onChange={(event) =>
+                                                                    setEditDraft({
+                                                                        ...editDraft,
+                                                                        price: event
+                                                                            .target
+                                                                            .value,
+                                                                    })
+                                                                }
+                                                                aria-invalid={
+                                                                    editErrors.price
+                                                                        ? true
+                                                                        : undefined
+                                                                }
+                                                                className={`${inputClass.replace('mt-1 ', '')} pl-8`}
+                                                            />
+                                                        </div>
                                                         {editErrors.price && (
                                                             <p
                                                                 role="alert"
