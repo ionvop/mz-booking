@@ -39,6 +39,52 @@ test('sales_history_filters_by_date', function () {
         );
 });
 
+test('sales_history_filters_by_viewer_local_date', function () {
+    $staff = User::factory()->staff()->create();
+    $matching = reversalSale([
+        'staff_user_id' => $staff->id,
+        'total' => 120,
+        'created_at' => '2026-12-31 16:30:00',
+    ]);
+    reversalSale([
+        'staff_user_id' => $staff->id,
+        'total' => 999,
+        'created_at' => '2026-12-31 15:59:59',
+    ]);
+    reversalSale([
+        'staff_user_id' => $staff->id,
+        'total' => 888,
+        'created_at' => '2027-01-01 16:00:00',
+    ]);
+
+    $this->actingAs($staff)
+        ->get(route('pos.index', [
+            'date' => '2027-01-01',
+            'timezone' => 'Asia/Manila',
+        ]))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('pos/Index')
+            ->where('date', '2027-01-01')
+            ->has('sales', 1)
+            ->where('sales.0.id', $matching->id)
+            ->where('sales_total', 120)
+            ->etc()
+        );
+});
+
+test('sales_history_rejects_an_invalid_timezone', function () {
+    $staff = User::factory()->staff()->create();
+
+    $this->actingAs($staff)
+        ->get(route('pos.index', [
+            'date' => '2027-01-01',
+            'timezone' => 'not-a-timezone',
+        ]))
+        ->assertRedirect()
+        ->assertSessionHasErrors('timezone');
+});
+
 test('sales_history_shows_items_and_staff', function () {
     $staff = User::factory()->staff()->create(['full_name' => 'Ana Reyes']);
     $product = Product::factory()->create(['name' => 'Iced tea', 'price' => 45.50]);
