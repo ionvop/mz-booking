@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 
 import { destroy as logout } from '@/actions/App/Http/Controllers/Auth/AuthenticatedSessionController';
 import { dashboard as adminDashboard } from '@/routes/admin';
-import { index as reservationsIndex } from '@/routes/admin/bookings';
 import {
     create as bookingsCreate,
     index as bookingsIndex,
@@ -212,15 +211,6 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                         label="Admin Dashboard"
                         icon="dashboard"
                         href={adminDashboard.url()}
-                        active={component === 'admin/Dashboard'}
-                        onNavigate={onNavigate}
-                    />
-                )}
-                {isStaff && (
-                    <NavLink
-                        label="Reservations"
-                        icon="list"
-                        href={reservationsIndex.url()}
                         active={component === 'admin/Dashboard'}
                         onNavigate={onNavigate}
                     />
