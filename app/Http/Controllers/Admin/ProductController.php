@@ -10,37 +10,9 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class ProductController extends Controller
 {
-    /**
-     * Show the point-of-sale page with the full product catalogue (FR-18).
-     *
-     * The page is staff-facing so the sale grid can use the catalogue in
-     * Step 6.2; the staff middleware guards it. Management mutations are
-     * admin-only via ProductPolicy::manage. Hidden products remain here so
-     * admins can restore them.
-     */
-    public function index(): Response
-    {
-        $products = Product::query()
-            ->orderBy('category')
-            ->orderBy('name')
-            ->get()
-            ->map(fn (Product $product): array => [
-                'id' => $product->id,
-                'name' => $product->name,
-                'category' => $product->category,
-                'price' => (float) $product->price,
-                'active' => $product->active,
-            ])
-            ->all();
-
-        return Inertia::render('pos/Index', ['products' => $products]);
-    }
-
     /**
      * Add a product to the catalogue.
      */
