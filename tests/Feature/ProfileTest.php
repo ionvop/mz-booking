@@ -145,12 +145,27 @@ test('profile_shows_booking_statistics', function () {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('profile/Show')
+            ->where('user.has_password', true)
             ->where('statistics.total_bookings', 4)
             ->where('statistics.confirmed_bookings', 2)
             ->where('statistics.total_spend', $expectedSpend)
             ->has('recent_bookings', 3)
             ->where('recent_bookings.0.booking_date', '2026-12-04')
             ->where('recent_bookings.0.status', BookingStatus::Cancelled->value)
+            ->etc()
+        );
+});
+
+test('profile_reports_password_state_without_exposing_password', function () {
+    $user = User::factory()->create(['password' => null]);
+
+    $this->actingAs($user)
+        ->get(route('profile.show'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('profile/Show')
+            ->where('user.has_password', false)
+            ->missing('user.password')
             ->etc()
         );
 });
