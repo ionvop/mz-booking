@@ -10,6 +10,7 @@ use App\Exceptions\BookingConflictException;
 use App\Models\Booking;
 use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -93,9 +94,7 @@ class BookingService
 
             if (is_string($earliestSlotTime) && ! $locked->booking_date->copy()
                 ->setTimeFromTimeString($earliestSlotTime)->isFuture()) {
-                throw ValidationException::withMessages([
-                    'booking' => 'A booking cannot be cancelled once its first slot has started.',
-                ]);
+                throw new AuthorizationException('A booking cannot be cancelled once its first slot has started.');
             }
 
             $locked->update(['status' => BookingStatus::Cancelled]);
