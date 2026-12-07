@@ -1,7 +1,5 @@
 import AppShell from '@/components/AppShell';
-import AdminDashboard, {
-    type DashboardProps,
-} from '@/pages/admin/Dashboard';
+import AdminDashboard, { type DashboardProps } from '@/pages/admin/Dashboard';
 
 export default function Dashboard(props: DashboardProps) {
     return <AdminDashboard {...props} />;
