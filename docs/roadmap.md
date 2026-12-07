@@ -792,6 +792,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 5.3 — Manual walk-in booking
 
+**Status:** Complete (verified 2026-12-07 via `php artisan test --compact --filter=WalkIn` — 6 tests / 33 assertions; full suite 84 tests / 785 assertions; `vendor/bin/pint --dirty --format agent`; `vendor/bin/phpstan analyse --memory-limit=1G`; `npm run types:check`; `npm run check`; `npm run build`). Added `BookingService::createWalkIn()` sharing the member booking conflict/closed-court/rate checks, `StoreWalkInBookingRequest`, `ReservationController::walkIn()` behind `EnsureStaff` + `BookingPolicy::createWalkIn`, the `admin.bookings.walk-in` route, and a modal-hosted `WalkInBookingForm` on the admin dashboard. The form's 16 slots come from a server-provided `slot_times` Inertia prop sourced from `BookingSlotTime::times()`. Walk-ins are Confirmed with no receipt and an amount of current rate × one slot.
+
 **Goal:** Let staff record in-person bookings directly as Confirmed.
 
 **Traces to:** FR-14, BR-05, BR-06, BR-10, SRS §8.3 (and the reference limitation noted in SRS Q/A).
