@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\PosController;
 use App\Http\Controllers\Profile\PasswordController;
 use App\Http\Controllers\Profile\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -50,7 +51,8 @@ Route::middleware('auth')->group(function (): void {
 Route::middleware(['auth', 'staff'])->group(function (): void {
     Route::inertia('/staff', 'staff/Dashboard')->name('staff.dashboard');
 
-    Route::get('/pos', [ProductController::class, 'index'])->name('pos.index');
+    Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
+    Route::post('/pos/sales', [PosController::class, 'store'])->name('pos.sales.store');
 
     Route::get('/admin/bookings', [ReservationController::class, 'index'])->name('admin.bookings.index');
     Route::post('/admin/bookings/walk-in', [ReservationController::class, 'walkIn'])->name('admin.bookings.walk-in');
