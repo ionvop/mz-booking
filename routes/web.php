@@ -12,9 +12,15 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\Profile\PasswordController;
 use App\Http\Controllers\Profile\ProfileController;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', function (Request $request): RedirectResponse {
+    $destination = $request->user() === null ? 'login.show' : 'bookings.create';
+
+    return redirect()->route($destination);
+})->name('home');
 
 Route::get('/register', [RegisteredUserController::class, 'create'])->name('register.show');
 Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
