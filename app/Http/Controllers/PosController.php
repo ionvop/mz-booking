@@ -8,6 +8,7 @@ use App\Models\PosSaleItem;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\PosService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,10 +31,13 @@ class PosController extends Controller
     {
         $validated = $request->validate([
             'date' => ['nullable', 'date_format:Y-m-d'],
+            'timezone' => ['nullable', 'timezone'],
         ]);
 
         /** @var string|null $date */
         $date = $validated['date'] ?? null;
+        /** @var string $timezone */
+        $timezone = $validated['timezone'] ?? 'UTC';
 
         $products = Product::query()
             ->orderBy('category')
@@ -53,7 +57,12 @@ class PosController extends Controller
             ->latest();
 
         if ($date !== null) {
-            $salesQuery->whereDate('created_at', $date);
+            $localStart = CarbonImmutable::parse($date, $timezone)->startOfDay();
+            $localEnd = $localStart->addDay();
+
+            $salesQuery
+                ->where('created_at', '>=', $localStart->utc())
+                ->where('created_at', '<', $localEnd->utc());
         }
 
         $salesTotal = (float) (clone $salesQuery)->sum('total');
