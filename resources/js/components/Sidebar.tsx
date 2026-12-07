@@ -8,6 +8,7 @@ import {
     create as bookingsCreate,
     index as bookingsIndex,
 } from '@/routes/bookings';
+import { index as posIndex } from '@/routes/pos';
 import { show as profileShow } from '@/routes/profile';
 import { dashboard as staffDashboard } from '@/routes/staff';
 import type { Role } from '@/types';
@@ -225,7 +226,13 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                     />
                 )}
                 {isStaff && (
-                    <NavLink label="Point of Sale" icon="pos" disabled />
+                    <NavLink
+                        label="Point of Sale"
+                        icon="pos"
+                        href={posIndex.url()}
+                        active={component === 'pos/Index'}
+                        onNavigate={onNavigate}
+                    />
                 )}
                 <NavLink
                     label="Profile"
