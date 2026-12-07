@@ -9,6 +9,8 @@ use App\Models\Product;
 use App\Models\User;
 use App\Services\PosService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,14 +20,21 @@ class PosController extends Controller
     public function __construct(public PosService $sales) {}
 
     /**
-     * Show the point-of-sale page with the catalogue and recent sales (FR-18, FR-19).
+     * Show the point-of-sale page with the catalogue and dated sales history (FR-18, FR-19, FR-20).
      *
      * The page is staff-facing; management mutations remain admin-only via
      * ProductPolicy::manage. Hidden products stay in the catalogue so admins
      * can restore them, but the sale grid only offers active products.
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $validated = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        /** @var string|null $date */
+        $date = $validated['date'] ?? null;
+
         $products = Product::query()
             ->orderBy('category')
             ->orderBy('name')
@@ -39,10 +48,17 @@ class PosController extends Controller
             ])
             ->all();
 
-        $sales = PosSale::query()
-            ->with('items')
-            ->latest()
-            ->limit(10)
+        $salesQuery = PosSale::query()
+            ->with(['items', 'staff'])
+            ->latest();
+
+        if ($date !== null) {
+            $salesQuery->whereDate('created_at', $date);
+        }
+
+        $salesTotal = (float) (clone $salesQuery)->sum('total');
+
+        $sales = $salesQuery
             ->get()
             ->map(fn (PosSale $sale): array => [
                 'id' => $sale->id,
@@ -50,6 +66,8 @@ class PosController extends Controller
                 'payment_method' => $sale->payment_method->value,
                 'total' => (float) $sale->total,
                 'created_at' => $sale->created_at?->toISOString(),
+                'item_count' => $sale->items->sum('quantity'),
+                'staff' => $sale->staff ? ['full_name' => $sale->staff->full_name] : null,
                 'items' => $sale->items->map(fn (PosSaleItem $item): array => [
                     'product_name' => $item->product_name,
                     'unit_price' => (float) $item->unit_price,
@@ -61,6 +79,8 @@ class PosController extends Controller
         return Inertia::render('pos/Index', [
             'products' => $products,
             'sales' => $sales,
+            'sales_total' => $salesTotal,
+            'date' => $date,
         ]);
     }
 
@@ -77,5 +97,25 @@ class PosController extends Controller
 
         return back()->with('sale.created', 'The sale has been recorded.')
             ->with('sale.total', (float) $sale->total);
+    }
+
+    /**
+     * Reverse a sale by deleting it and its line items (FR-20, BR-15).
+     *
+     * Reversal is a hard delete, so dashboard aggregates over pos_sales
+     * immediately stop counting the reversed sale.
+     */
+    public function destroy(Request $request, PosSale $sale): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        Gate::forUser($user)->authorize('reverse', $sale);
+
+        DB::transaction(function () use ($sale): void {
+            $sale->items()->delete();
+            $sale->delete();
+        });
+
+        return back()->with('sale.reversed', 'The sale has been reversed.');
     }
 }
