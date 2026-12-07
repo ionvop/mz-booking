@@ -67,7 +67,11 @@ const actionStyles: Record<StatusAction['style'], string> = {
     neutral: 'border-line text-ink hover:bg-tint-1',
 };
 
-export default function ReservationsTable({ bookings, status, statusUrl }: Props) {
+export default function ReservationsTable({
+    bookings,
+    status,
+    statusUrl,
+}: Props) {
     const [receiptBooking, setReceiptBooking] =
         useState<ReservationListItem | null>(null);
     const [blockBooking, setBlockBooking] =
@@ -167,91 +171,98 @@ export default function ReservationsTable({ bookings, status, statusUrl }: Props
                 <div className="overflow-x-auto rounded-md border border-line">
                     <div className="min-w-[920px]">
                         <div className="hidden gap-4 border-b border-line bg-page/60 px-5 py-3 text-xs font-semibold tracking-wide text-muted uppercase lg:grid lg:grid-cols-[1.2fr_0.8fr_1fr_0.8fr_0.8fr_0.7fr_0.8fr_1.4fr]">
-                        <span>Member / Customer</span>
-                        <span>Sport</span>
-                        <span>Court(s)</span>
-                        <span>Date</span>
-                        <span>Time(s)</span>
-                        <span>Amount</span>
-                        <span>Status</span>
-                        <span className="lg:text-right">Actions</span>
-                    </div>
-                    {bookings.map((booking) => {
-                        const courts = [
-                            ...new Set(booking.slots.map((slot) => slot.court)),
-                        ].join(', ');
-                        const times = booking.slots
-                            .map((slot) => formatTime(slot.time))
-                            .join(', ');
+                            <span>Member / Customer</span>
+                            <span>Sport</span>
+                            <span>Court(s)</span>
+                            <span>Date</span>
+                            <span>Time(s)</span>
+                            <span>Amount</span>
+                            <span>Status</span>
+                            <span className="lg:text-right">Actions</span>
+                        </div>
+                        {bookings.map((booking) => {
+                            const courts = [
+                                ...new Set(
+                                    booking.slots.map((slot) => slot.court),
+                                ),
+                            ].join(', ');
+                            const times = booking.slots
+                                .map((slot) => formatTime(slot.time))
+                                .join(', ');
 
-                        return (
-                            <div
-                                key={booking.id}
-                                className="grid gap-4 border-b border-line px-5 py-4 text-sm text-ink last:border-0 lg:grid-cols-[1.2fr_0.8fr_1fr_0.8fr_0.8fr_0.7fr_0.8fr_1.4fr] lg:items-center"
-                            >
-                                <div className="min-w-0">
-                                    <p className="truncate font-semibold">
-                                        {booking.customer}
-                                    </p>
-                                    <p className="mt-1 text-xs text-muted">
-                                        #{booking.id}
-                                    </p>
-                                </div>
-                                <div>{booking.sport}</div>
-                                <div>{courts}</div>
-                                <div>{booking.booking_date}</div>
-                                <div>{times}</div>
-                                <div className="font-semibold">
-                                    {formatCurrency(booking.amount)}
-                                </div>
-                                <div>
-                                    <StatusBadge status={booking.status} />
-                                    {booking.block_reason && (
-                                        <p className="mt-1 text-xs text-error">
-                                            {booking.block_reason}
+                            return (
+                                <div
+                                    key={booking.id}
+                                    className="grid gap-4 border-b border-line px-5 py-4 text-sm text-ink last:border-0 lg:grid-cols-[1.2fr_0.8fr_1fr_0.8fr_0.8fr_0.7fr_0.8fr_1.4fr] lg:items-center"
+                                >
+                                    <div className="min-w-0">
+                                        <p className="truncate font-semibold">
+                                            {booking.customer}
                                         </p>
-                                    )}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                                    {booking.receipt_url && (
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setReceiptBooking(booking)
-                                            }
-                                            className="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-primary hover:bg-tint-1"
-                                        >
-                                            View receipt
-                                        </button>
-                                    )}
-                                    {ACTIONS[booking.status].map((action) => (
-                                        <button
-                                            key={action.status}
-                                            type="button"
-                                            disabled={processing}
-                                            onClick={() => {
-                                                setError(null);
-                                                if (
-                                                    action.status === 'Blocked'
-                                                ) {
-                                                    setReason('');
-                                                    setBlockBooking(booking);
-                                                } else {
-                                                    changeStatus(
-                                                        booking,
-                                                        action.status,
-                                                    );
+                                        <p className="mt-1 text-xs text-muted">
+                                            #{booking.id}
+                                        </p>
+                                    </div>
+                                    <div>{booking.sport}</div>
+                                    <div>{courts}</div>
+                                    <div>{booking.booking_date}</div>
+                                    <div>{times}</div>
+                                    <div className="font-semibold">
+                                        {formatCurrency(booking.amount)}
+                                    </div>
+                                    <div>
+                                        <StatusBadge status={booking.status} />
+                                        {booking.block_reason && (
+                                            <p className="mt-1 text-xs text-error">
+                                                {booking.block_reason}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                                        {booking.receipt_url && (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setReceiptBooking(booking)
                                                 }
-                                            }}
-                                            className={`rounded-md border px-3 py-1.5 text-xs font-semibold disabled:opacity-60 ${actionStyles[action.style]}`}
-                                        >
-                                            {action.label}
-                                        </button>
-                                    ))}
+                                                className="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-primary hover:bg-tint-1"
+                                            >
+                                                View receipt
+                                            </button>
+                                        )}
+                                        {ACTIONS[booking.status].map(
+                                            (action) => (
+                                                <button
+                                                    key={action.status}
+                                                    type="button"
+                                                    disabled={processing}
+                                                    onClick={() => {
+                                                        setError(null);
+                                                        if (
+                                                            action.status ===
+                                                            'Blocked'
+                                                        ) {
+                                                            setReason('');
+                                                            setBlockBooking(
+                                                                booking,
+                                                            );
+                                                        } else {
+                                                            changeStatus(
+                                                                booking,
+                                                                action.status,
+                                                            );
+                                                        }
+                                                    }}
+                                                    className={`rounded-md border px-3 py-1.5 text-xs font-semibold disabled:opacity-60 ${actionStyles[action.style]}`}
+                                                >
+                                                    {action.label}
+                                                </button>
+                                            ),
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        );
-                    })}
+                            );
+                        })}
                     </div>
                 </div>
             )}
