@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Head, setLayoutProps } from '@inertiajs/react';
+import { Head, setLayoutProps, usePage } from '@inertiajs/react';
 
 import AppShell from '@/components/AppShell';
 import ReservationsTable from '@/components/admin/ReservationsTable';
 import type { ReservationListItem } from '@/components/admin/ReservationsTable';
+import ScheduleControls from '@/components/admin/ScheduleControls';
 import WalkInBookingForm from '@/components/admin/WalkInBookingForm';
 import Modal from '@/components/ui/Modal';
 import StatCard from '@/components/ui/StatCard';
@@ -23,6 +24,8 @@ type Props = {
     statistics: DashboardStatistics;
     slot_times: string[];
     sports: { value: Sport; label: string; courts: string[] }[];
+    rates: Record<Sport, number>;
+    closed_courts: Record<Sport, string[]>;
 };
 
 export default function Dashboard({
@@ -31,8 +34,11 @@ export default function Dashboard({
     statistics,
     slot_times,
     sports,
+    rates,
+    closed_courts,
 }: Props) {
     const [walkInOpen, setWalkInOpen] = useState(false);
+    const isAdmin = usePage().props.auth.user?.role === 'admin';
     setLayoutProps({ title: 'Admin Dashboard' });
 
     return (
@@ -61,6 +67,14 @@ export default function Dashboard({
                         context="All recorded sales"
                     />
                 </div>
+
+                {isAdmin && (
+                    <ScheduleControls
+                        sports={sports}
+                        rates={rates}
+                        closedCourts={closed_courts}
+                    />
+                )}
 
                 <div className="flex flex-wrap items-start justify-between gap-4 rounded-card bg-card p-8 shadow-sm">
                     <div>
