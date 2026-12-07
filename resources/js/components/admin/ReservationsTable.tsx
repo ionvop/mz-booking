@@ -6,10 +6,7 @@ import Modal from '@/components/ui/Modal';
 import ReceiptViewer from '@/components/ui/ReceiptViewer';
 import StatusBadge from '@/components/ui/StatusBadge';
 import { formatCurrency, formatTime } from '@/lib/booking';
-import {
-    index as reservationsIndex,
-    update as reservationsUpdate,
-} from '@/routes/admin/bookings';
+import { update as reservationsUpdate } from '@/routes/admin/bookings';
 import type { BookingStatus, Slot, Sport } from '@/types';
 
 export type ReservationListItem = {
@@ -29,6 +26,7 @@ export type ReservationListItem = {
 type Props = {
     bookings: ReservationListItem[];
     status: string;
+    statusUrl: (value: string) => string;
 };
 
 type StatusAction = {
@@ -69,7 +67,7 @@ const actionStyles: Record<StatusAction['style'], string> = {
     neutral: 'border-line text-ink hover:bg-tint-1',
 };
 
-export default function ReservationsTable({ bookings, status }: Props) {
+export default function ReservationsTable({ bookings, status, statusUrl }: Props) {
     const [receiptBooking, setReceiptBooking] =
         useState<ReservationListItem | null>(null);
     const [blockBooking, setBlockBooking] =
@@ -80,7 +78,7 @@ export default function ReservationsTable({ bookings, status }: Props) {
 
     function selectFilter(value: string): void {
         router.get(
-            reservationsIndex.url({ query: { status: value } }),
+            statusUrl(value),
             {},
             { preserveState: true, preserveScroll: true },
         );
