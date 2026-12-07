@@ -60,6 +60,7 @@ class ProfileController extends Controller
                 'avatar_url' => $user->avatar_path
                     ? route('media.avatar', $user)
                     : null,
+                'has_password' => $user->password !== null,
                 'role' => $user->role->value,
                 'notifications_enabled' => $user->notifications_enabled,
                 'created_at' => $user->created_at?->toISOString(),
