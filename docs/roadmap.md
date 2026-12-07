@@ -822,6 +822,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 5.4 — Admin rate and court configuration
 
+**Status:** Complete (verified 2026-12-07 via `php artisan test --compact --filter=Settings` — 5 tests / 35 assertions; full suite 89 tests / 820 assertions; `vendor/bin/pint --dirty --format agent`; `vendor/bin/phpstan analyse --memory-limit=1G`; `npm run types:check`; `npm run check`; `npm run build`). Added `UpdateSettingsRequest` (numeric non-negative rates, valid court names, `present` arrays so empty lists are accepted), `SettingsController::update()` writing all four settings inside `DB::transaction` and flashing `settings.updated`, and the `admin.settings.update` PATCH route behind `EnsureAdmin`. The plural `rates.*` request keys map to the existing singular `rate.*` setting keys via `Sport::rateSettingKey()`; services read settings on every call, so changes take effect immediately without cache invalidation. `ReservationController::index()` now supplies `rates` and `closed_courts` props to `admin/Dashboard`, where `ScheduleControls` renders rate inputs and per-court `ToggleSwitch`es for admins only (staff share the page via `/admin/bookings`). Five Pest tests cover rate updates (including new-booking amount), close/reopen with grid state, existing bookings unaffected, staff forbidden, and negative/invalid input rejection.
+
 **Goal:** Let admins change rates and close/reopen courts with immediate effect.
 
 **Traces to:** FR-16, BR-05, BR-07, SRS §5.5.
