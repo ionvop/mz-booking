@@ -46,10 +46,10 @@ test('staff_can_block_pending_booking_with_reason', function () {
         ->and($booking->block_reason)->toBe('Court maintenance');
 
     $this->actingAs($staff)
-        ->get(route('admin.bookings.index'))
+        ->get(route('staff.dashboard'))
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('admin/Dashboard')
+            ->component('staff/Dashboard')
             ->where('bookings.0.block_reason', 'Court maintenance')
             ->etc()
         );
@@ -106,10 +106,10 @@ test('reservations_filter_by_status', function () {
     ]);
 
     $this->actingAs($staff)
-        ->get(route('admin.bookings.index', ['status' => 'Pending']))
+        ->get(route('staff.dashboard', ['status' => 'Pending']))
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('admin/Dashboard')
+            ->component('staff/Dashboard')
             ->where('status', 'Pending')
             ->has('bookings', 1)
             ->where('bookings.0.id', $pending->id)
@@ -117,10 +117,10 @@ test('reservations_filter_by_status', function () {
         );
 
     $this->actingAs($staff)
-        ->get(route('admin.bookings.index'))
+        ->get(route('staff.dashboard'))
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('admin/Dashboard')
+            ->component('staff/Dashboard')
             ->where('status', 'All')
             ->has('bookings', 4)
             ->etc()
@@ -137,7 +137,7 @@ test('member_cannot_access_reservations', function () {
     $booking->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
 
     $this->actingAs($member)
-        ->get(route('admin.bookings.index'))
+        ->get(route('staff.dashboard'))
         ->assertForbidden();
 
     $this->actingAs($member)
