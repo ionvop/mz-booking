@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 
+import { updateNotifications } from '@/actions/App/Http/Controllers/Profile/ProfileController';
 import ToggleSwitch from '@/components/ui/ToggleSwitch';
-import { update as updateNotifications } from '@/routes/profile/notifications';
 
 type NotificationToggleProps = {
     enabled: boolean;
