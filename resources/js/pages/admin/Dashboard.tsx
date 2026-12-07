@@ -11,6 +11,8 @@ import WalkInBookingForm from '@/components/admin/WalkInBookingForm';
 import Modal from '@/components/ui/Modal';
 import StatCard from '@/components/ui/StatCard';
 import { formatCurrency } from '@/lib/booking';
+import { dashboard as adminDashboard } from '@/routes/admin';
+import { dashboard as staffDashboard } from '@/routes/staff';
 import type { Sport } from '@/types';
 
 type DashboardStatistics = {
@@ -20,7 +22,7 @@ type DashboardStatistics = {
     total_pos_sales: number;
 };
 
-type Props = {
+export type DashboardProps = {
     bookings: ReservationListItem[];
     users: ManagedUser[];
     status: string;
@@ -40,14 +42,14 @@ export default function Dashboard({
     sports,
     rates,
     closed_courts,
-}: Props) {
+}: DashboardProps) {
     const [walkInOpen, setWalkInOpen] = useState(false);
     const isAdmin = usePage().props.auth.user?.role === 'admin';
-    setLayoutProps({ title: 'Admin Dashboard' });
+    setLayoutProps({ title: isAdmin ? 'Admin Dashboard' : 'Staff Dashboard' });
 
     return (
         <>
-            <Head title="Admin dashboard" />
+            <Head title={isAdmin ? 'Admin dashboard' : 'Staff dashboard'} />
             <div className="space-y-6">
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <StatCard
@@ -102,7 +104,13 @@ export default function Dashboard({
                     </button>
                 </div>
 
-                <ReservationsTable bookings={bookings} status={status} />
+                <ReservationsTable
+                    bookings={bookings}
+                    status={status}
+                    statusUrl={(value) => isAdmin
+                        ? adminDashboard.url({ query: { status: value } })
+                        : staffDashboard.url({ query: { status: value } })}
+                />
             </div>
 
             <Modal
