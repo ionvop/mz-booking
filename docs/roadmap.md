@@ -976,6 +976,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 7.1 — Booking notification preference and email
 
+**Status:** Complete (verified 2026-12-07 via `php artisan test --compact --filter=Notification` — 4 tests passed; full suite 117 tests passed; `vendor/bin/pint --dirty --format agent`; `vendor/bin/phpstan analyse --memory-limit=1G`; `npm run types:check`; `npm run check`; `npm run build`). Added `UpdateNotificationPreferenceRequest` (boolean toggle plus valid-email prerequisite), `ProfileController::updateNotifications()` behind the `profile.notifications.update` route, and a `NotificationToggle` component on the profile page for staff/admin users. `NewBookingNotification` renders member, sport, date, time, and amount; `NotifyStaffOfBooking` is auto-discovered as the sole `BookingCreated` listener, emails opted-in staff/admin users with valid addresses, and logs failures with `Log::warning()` without rethrowing. The existing post-commit dispatch in `BookingService` is unchanged.
+
 **Goal:** Let staff opt in to best-effort new-booking emails.
 
 **Traces to:** FR-15, FR-21, BR-14, NFR §7.5.
