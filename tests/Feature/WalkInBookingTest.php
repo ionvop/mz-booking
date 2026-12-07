@@ -88,10 +88,10 @@ test('walk_in_form_offers_all_sixteen_slots', function () {
     $staff = User::factory()->staff()->create();
 
     $this->actingAs($staff)
-        ->get(route('admin.bookings.index'))
+        ->get(route('staff.dashboard'))
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('admin/Dashboard')
+            ->component('staff/Dashboard')
             ->where('slot_times', BookingSlotTime::times())
             ->etc()
         );
