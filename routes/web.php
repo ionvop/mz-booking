@@ -64,6 +64,8 @@ Route::middleware(['auth', 'admin'])->group(function (): void {
     Route::patch('/admin/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
     Route::patch('/admin/users/{user}/role', [UserRoleController::class, 'update'])->name('admin.users.role');
 
+    Route::delete('/pos/sales/{sale}', [PosController::class, 'destroy'])->name('pos.sales.destroy');
+
     Route::post('/admin/products', [ProductController::class, 'store'])->name('admin.products.store');
     Route::patch('/admin/products/{product}', [ProductController::class, 'update'])->name('admin.products.update');
     Route::delete('/admin/products/{product}', [ProductController::class, 'destroy'])->name('admin.products.destroy');
