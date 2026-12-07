@@ -7,6 +7,7 @@ use App\Exceptions\BookingConflictException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateBookingStatusRequest;
 use App\Models\Booking;
+use App\Models\PosSale;
 use App\Models\User;
 use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
@@ -74,9 +75,26 @@ class ReservationController extends Controller
             ])
             ->all();
 
+        /**
+         * Reversal is implemented as a hard delete (Step 6.3), so every
+         * remaining sale row is a non-reversed sale. These figures are
+         * computed with SQL aggregates rather than loading the tables.
+         */
+        $statistics = [
+            'total_bookings' => Booking::query()->count(),
+            'awaiting_confirmation' => Booking::query()
+                ->where('status', BookingStatus::Pending->value)
+                ->count(),
+            'confirmed_revenue' => (float) Booking::query()
+                ->where('status', BookingStatus::Confirmed->value)
+                ->sum('amount'),
+            'total_pos_sales' => (float) PosSale::query()->sum('total'),
+        ];
+
         return Inertia::render('admin/Dashboard', [
             'bookings' => $bookings,
             'status' => $status === null ? 'All' : $status->value,
+            'statistics' => $statistics,
         ]);
     }
 
