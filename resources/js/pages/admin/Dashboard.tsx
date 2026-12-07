@@ -5,6 +5,8 @@ import AppShell from '@/components/AppShell';
 import ReservationsTable from '@/components/admin/ReservationsTable';
 import type { ReservationListItem } from '@/components/admin/ReservationsTable';
 import ScheduleControls from '@/components/admin/ScheduleControls';
+import UserRoleManagement from '@/components/admin/UserRoleManagement';
+import type { ManagedUser } from '@/components/admin/UserRoleManagement';
 import WalkInBookingForm from '@/components/admin/WalkInBookingForm';
 import Modal from '@/components/ui/Modal';
 import StatCard from '@/components/ui/StatCard';
@@ -20,6 +22,7 @@ type DashboardStatistics = {
 
 type Props = {
     bookings: ReservationListItem[];
+    users: ManagedUser[];
     status: string;
     statistics: DashboardStatistics;
     slot_times: string[];
@@ -30,6 +33,7 @@ type Props = {
 
 export default function Dashboard({
     bookings,
+    users,
     status,
     statistics,
     slot_times,
@@ -69,11 +73,14 @@ export default function Dashboard({
                 </div>
 
                 {isAdmin && (
-                    <ScheduleControls
-                        sports={sports}
-                        rates={rates}
-                        closedCourts={closed_courts}
-                    />
+                    <>
+                        <ScheduleControls
+                            sports={sports}
+                            rates={rates}
+                            closedCourts={closed_courts}
+                        />
+                        <UserRoleManagement users={users} />
+                    </>
                 )}
 
                 <div className="flex flex-wrap items-start justify-between gap-4 rounded-card bg-card p-8 shadow-sm">
