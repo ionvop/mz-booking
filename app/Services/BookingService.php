@@ -74,6 +74,50 @@ class BookingService
     }
 
     /**
+     * Record a staff-created walk-in booking as confirmed, without a receipt.
+     *
+     * Shares the member booking rules for dates, closed courts, slot
+     * availability, and server-computed rates (BR-05, BR-06, BR-10).
+     */
+    public function createWalkIn(
+        string $customerName,
+        Sport $sport,
+        string $bookingDate,
+        string $court,
+        string $time
+    ): Booking {
+        $date = Carbon::parse($bookingDate)->toDateString();
+        $slots = $this->normaliseSlots($sport, [['court' => $court, 'time' => $time]]);
+
+        $this->assertDateNotPast($date);
+        $this->assertCourtsOpen($sport, $slots);
+
+        $booking = DB::transaction(function () use ($customerName, $sport, $date, $slots): Booking {
+            $this->assertSlotsAvailable($sport, $date, $slots);
+
+            $booking = Booking::query()->create([
+                'user_id' => null,
+                'customer_name' => $customerName,
+                'customer_email' => null,
+                'sport' => $sport,
+                'booking_date' => $date,
+                'amount' => $this->currentRate($sport) * count($slots),
+                'status' => BookingStatus::Confirmed,
+                'receipt_path' => null,
+                'receipt_name' => null,
+            ]);
+
+            $booking->slots()->createMany($slots);
+
+            return $booking;
+        });
+
+        $this->dispatchCreatedEvent($booking);
+
+        return $booking;
+    }
+
+    /**
      * Cancel a booking, freeing its slots while retaining it for audit.
      */
     public function cancel(User $user, Booking $booking): void
