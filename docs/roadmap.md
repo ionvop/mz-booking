@@ -943,6 +943,8 @@ All four source from `ref/mz-booking/src/assets/`, where the original names and 
 
 ### Step 6.3 — Sales history and reversal
 
+**Status:** Complete (verified 2026-12-07 via `php artisan test --compact --filter=Reversal` — 5 tests passed; full suite 113 tests passed; `vendor/bin/pint --dirty --format agent`; `vendor/bin/phpstan analyse --memory-limit=1G`; `npm run types:check`; `npm run check`; `npm run build`). `PosController::index()` now returns the full sales history with line items, staff member, item count, and a filtered aggregate total, optionally narrowed by a validated `date` query parameter via SQL `whereDate`. `PosController::destroy()` authorises `PosSalePolicy::reverse` (admin only) and hard-deletes the sale and its items inside a transaction behind the `pos.sales.destroy` route guarded by `EnsureAdmin`. The new `SalesHistory` component renders a dated table with a date filter, all required fields, and an admin-only Reverse action with confirmation; the POS page passes the aggregate and refreshes it after sales and reversals. Because reversal is a hard delete, the Step 5.2 dashboard `sum('total')` aggregate reflects reversals immediately.
+
 **Goal:** Let staff review dated transactions and admins reverse them.
 
 **Traces to:** FR-20, SRS §5.4, BR-15.
