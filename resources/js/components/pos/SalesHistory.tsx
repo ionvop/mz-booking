@@ -48,8 +48,15 @@ export default function SalesHistory({
     const [actionError, setActionError] = useState<string | null>(null);
 
     function applyDateFilter(value: string): void {
+        const query = value
+            ? {
+                  date: value,
+                  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+              }
+            : {};
+
         router.get(
-            posIndex.url({ query: value ? { date: value } : {} }),
+            posIndex.url({ query }),
             {},
             { preserveState: true, preserveScroll: true },
         );
