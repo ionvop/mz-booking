@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\AuditAction;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateUserRoleRequest;
 use App\Models\User;
+use App\Services\AuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class UserRoleController extends Controller
 {
+    public function __construct(public AuditService $audit) {}
+
     /**
      * Change a user's role (FR-17, BR-15).
      *
@@ -32,7 +36,16 @@ class UserRoleController extends Controller
             ]);
         }
 
+        $before = ['role' => $user->role->value];
         $user->update(['role' => $newRole]);
+
+        $this->audit->record(
+            AuditAction::UserRoleChanged,
+            $actor,
+            $user,
+            before: $before,
+            after: ['role' => $newRole->value],
+        );
 
         return back()->with('user.role_updated', 'The user role has been updated.');
     }
