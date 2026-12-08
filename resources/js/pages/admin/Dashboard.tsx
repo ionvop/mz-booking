@@ -124,6 +124,7 @@ export default function Dashboard({
                     <ReservationsTable
                         bookings={bookings}
                         status={status}
+                        rates={rates}
                         statusUrl={(value) =>
                             isAdmin
                                 ? adminDashboard.url({
