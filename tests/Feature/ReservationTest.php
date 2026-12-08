@@ -71,11 +71,11 @@ test('staff_can_reset_booking_to_pending', function () {
         ->and($booking->block_reason)->toBeNull();
 });
 
-test('status_change_to_confirmed_rejects_conflict', function () {
+test('status_change_to_confirmed_rejects_confirmed_conflict', function () {
     $staff = User::factory()->staff()->create();
     $date = now()->addDay()->toDateString();
 
-    $first = reservationBooking(['booking_date' => $date]);
+    $first = reservationBooking(['booking_date' => $date, 'status' => BookingStatus::Confirmed]);
     $first->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
 
     $second = reservationBooking(['booking_date' => $date]);
@@ -86,6 +86,24 @@ test('status_change_to_confirmed_rejects_conflict', function () {
         ->assertSessionHasErrors('slots');
 
     expect($second->refresh()->status)->toBe(BookingStatus::Pending);
+});
+
+test('status_change_to_confirmed_allows_pending_overlap', function () {
+    $staff = User::factory()->staff()->create();
+    $date = now()->addDay()->toDateString();
+
+    $first = reservationBooking(['booking_date' => $date]);
+    $first->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $second = reservationBooking(['booking_date' => $date]);
+    $second->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $this->actingAs($staff)
+        ->patch(route('admin.bookings.update', $first), ['status' => 'Confirmed'])
+        ->assertRedirect();
+
+    expect($first->refresh()->status)->toBe(BookingStatus::Confirmed)
+        ->and($second->refresh()->status)->toBe(BookingStatus::Pending);
 });
 
 test('reservations_filter_by_status', function () {
