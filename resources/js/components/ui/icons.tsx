@@ -11,6 +11,7 @@ export type IconName =
     | 'external-link'
     | 'file'
     | 'image'
+    | 'info'
     | 'lock'
     | 'minus'
     | 'plus';
@@ -43,6 +44,12 @@ const paths: Record<IconName, ReactNode> = {
             <rect x="3" y="3" width="18" height="18" rx="2" />
             <circle cx="8.5" cy="8.5" r="1.5" />
             <path d="m21 15-5-5L5 21" />
+        </>
+    ),
+    info: (
+        <>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5M12 8h.01" />
         </>
     ),
     lock: (
