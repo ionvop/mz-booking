@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\AuditLog;
 use App\Models\Booking;
 use App\Models\PosSale;
 use App\Models\Product;
 use App\Models\User;
+use App\Policies\AuditLogPolicy;
 use App\Policies\BookingPolicy;
 use App\Policies\PosSalePolicy;
 use App\Policies\ProductPolicy;
@@ -37,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
+        Gate::policy(AuditLog::class, AuditLogPolicy::class);
         Gate::policy(Booking::class, BookingPolicy::class);
         Gate::policy(PosSale::class, PosSalePolicy::class);
         Gate::policy(Product::class, ProductPolicy::class);
