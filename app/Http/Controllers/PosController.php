@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AuditAction;
 use App\Http\Requests\Pos\StoreSaleRequest;
 use App\Models\PosSale;
 use App\Models\PosSaleItem;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\AuditService;
 use App\Services\PosService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +22,7 @@ class PosController extends Controller
 {
     private const PER_PAGE = 10;
 
-    public function __construct(public PosService $sales) {}
+    public function __construct(public PosService $sales, public AuditService $audit) {}
 
     /**
      * Show the point-of-sale page with the catalogue and dated sales history (FR-18, FR-19, FR-20).
@@ -106,6 +108,13 @@ class PosController extends Controller
 
         $sale = $this->sales->createSale($user, $request->validated());
 
+        $this->audit->record(
+            AuditAction::SaleRecorded,
+            $user,
+            $sale,
+            after: $this->saleSnapshot($sale),
+        );
+
         return back()->with('sale.created', 'The sale has been recorded.')
             ->with('sale.total', (float) $sale->total);
     }
@@ -122,11 +131,39 @@ class PosController extends Controller
         $user = $request->user();
         Gate::forUser($user)->authorize('reverse', $sale);
 
-        DB::transaction(function () use ($sale): void {
+        DB::transaction(function () use ($sale, $user): void {
+            $before = $this->saleSnapshot($sale);
+
             $sale->items()->delete();
             $sale->delete();
+
+            $this->audit->record(
+                AuditAction::SaleReversed,
+                $user,
+                $sale,
+                before: $before,
+            );
         });
 
         return back()->with('sale.reversed', 'The sale has been reversed.');
+    }
+
+    /**
+     * Build a compact snapshot of a sale for the audit trail.
+     *
+     * @return array<string, mixed>
+     */
+    private function saleSnapshot(PosSale $sale): array
+    {
+        return [
+            'customer_name' => $sale->customer_name,
+            'payment_method' => $sale->payment_method->value,
+            'total' => (float) $sale->total,
+            'items' => $sale->items()->get()->map(fn (PosSaleItem $item): array => [
+                'product_name' => $item->product_name,
+                'unit_price' => (float) $item->unit_price,
+                'quantity' => $item->quantity,
+            ])->all(),
+        ];
     }
 }
