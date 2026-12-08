@@ -159,7 +159,7 @@ class BookingService
             /** @var Booking $locked */
             $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
-            if (in_array($status, [BookingStatus::Pending, BookingStatus::Confirmed], true)) {
+            if ($status === BookingStatus::Confirmed) {
                 $slots = $locked->slots()
                     ->get()
                     ->map(fn ($slot): array => [
@@ -307,7 +307,10 @@ class BookingService
     }
 
     /**
-     * Reject slots already held by pending or confirmed bookings (BR-04, BR-06).
+     * Reject slots already held by confirmed bookings (BR-04, BR-06).
+     *
+     * Pending bookings do not block: they may be overlapped, with the
+     * resulting conflict flagged for staff on the dashboard.
      *
      * @param  array<int, array{court: string, time: string}>  $slots
      */
@@ -317,7 +320,10 @@ class BookingService
             ->join('bookings', 'bookings.id', '=', 'booking_slots.booking_id')
             ->where('bookings.sport', $sport->value)
             ->whereDate('bookings.booking_date', $bookingDate)
-            ->whereIn('bookings.status', [BookingStatus::Pending->value, BookingStatus::Confirmed->value])
+            ->whereIn('bookings.status', array_map(
+                fn (BookingStatus $status): string => $status->value,
+                BookingStatus::blockingStatuses(),
+            ))
             ->lockForUpdate();
 
         if ($excludeBookingId !== null) {
@@ -336,6 +342,50 @@ class BookingService
         if ($query->exists()) {
             throw new BookingConflictException('One or more selected slots are no longer available. Please choose different slots.');
         }
+    }
+
+    /**
+     * Find bookings that share a slot with another active booking.
+     *
+     * Uses one query and groups in PHP to stay portable across drivers.
+     * Only today's and future bookings are relevant to staff scheduling.
+     *
+     * @return array<int, true> booking ids involved in a potential conflict
+     */
+    public function potentialConflictBookingIds(): array
+    {
+        $rows = DB::table('booking_slots')
+            ->join('bookings', 'bookings.id', '=', 'booking_slots.booking_id')
+            ->whereIn('bookings.status', array_map(
+                fn (BookingStatus $status): string => $status->value,
+                BookingStatus::activeStatuses(),
+            ))
+            ->whereDate('bookings.booking_date', '>=', Carbon::today()->toDateString())
+            ->select(['bookings.id', 'bookings.sport', 'bookings.booking_date', 'booking_slots.court', 'booking_slots.time'])
+            ->distinct()
+            ->get();
+
+        /** @var array<string, array<int, true>> $groups */
+        $groups = [];
+
+        foreach ($rows as $row) {
+            $key = (string) $row->sport.'|'.(string) $row->booking_date.'|'.(string) $row->court.'|'.(string) $row->time;
+            $groups[$key][(int) $row->id] = true;
+        }
+
+        $conflicting = [];
+
+        foreach ($groups as $bookings) {
+            if (count($bookings) < 2) {
+                continue;
+            }
+
+            foreach (array_keys($bookings) as $id) {
+                $conflicting[$id] = true;
+            }
+        }
+
+        return $conflicting;
     }
 
     /**
