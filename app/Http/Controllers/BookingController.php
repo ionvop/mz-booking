@@ -19,6 +19,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BookingController extends Controller
 {
+    private const PER_PAGE = 10;
+
     public function __construct(public BookingService $bookings) {}
 
     /**
@@ -67,8 +69,8 @@ class BookingController extends Controller
             ->with('slots')
             ->orderByDesc('booking_date')
             ->orderByDesc('created_at')
-            ->get()
-            ->map(fn (Booking $booking): array => [
+            ->paginate(self::PER_PAGE, ['*'], 'bookings_page')
+            ->through(fn (Booking $booking): array => [
                 'id' => $booking->id,
                 'sport' => $booking->sport->value,
                 'booking_date' => $booking->booking_date->toDateString(),
@@ -84,8 +86,7 @@ class BookingController extends Controller
                     'court' => $slot->court,
                     'time' => $slot->time,
                 ])->all(),
-            ])
-            ->all();
+            ]);
 
         return Inertia::render('bookings/Index', ['bookings' => $bookings]);
     }
