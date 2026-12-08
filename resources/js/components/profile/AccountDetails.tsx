@@ -15,6 +15,7 @@ export default function AccountDetails({ user }: AccountDetailsProps) {
     const form = useForm({
         full_name: user.full_name ?? '',
         email: user.email ?? '',
+        phone: user.phone ?? '',
         avatar: null as File | null,
     });
 
@@ -108,6 +109,43 @@ export default function AccountDetails({ user }: AccountDetailsProps) {
                                 className="text-xs text-error"
                             >
                                 {form.errors.email}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <label
+                            htmlFor="profile-phone"
+                            className="text-sm font-medium text-ink"
+                        >
+                            Phone number{' '}
+                            <span className="text-muted">(optional)</span>
+                        </label>
+                        <input
+                            id="profile-phone"
+                            type="tel"
+                            autoComplete="tel"
+                            maxLength={20}
+                            value={form.data.phone}
+                            onChange={(event) =>
+                                form.setData('phone', event.target.value)
+                            }
+                            aria-invalid={Boolean(form.errors.phone)}
+                            aria-describedby={
+                                form.errors.phone
+                                    ? 'profile-phone-error'
+                                    : undefined
+                            }
+                            disabled={form.processing}
+                            className={inputClassName}
+                        />
+                        {form.errors.phone && (
+                            <p
+                                id="profile-phone-error"
+                                role="alert"
+                                className="text-xs text-error"
+                            >
+                                {form.errors.phone}
                             </p>
                         )}
                     </div>
