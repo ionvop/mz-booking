@@ -8,6 +8,7 @@ use App\Enums\Sport;
 use App\Enums\UserRole;
 use App\Exceptions\BookingConflictException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\RescheduleBookingRequest;
 use App\Http\Requests\Admin\StoreWalkInBookingRequest;
 use App\Http\Requests\Admin\UpdateBookingStatusRequest;
 use App\Models\Booking;
@@ -210,5 +211,29 @@ class ReservationController extends Controller
         }
 
         return back()->with('booking.status_updated', 'The booking status has been updated.');
+    }
+
+    /**
+     * Move a booking to a new date and slot set.
+     */
+    public function reschedule(RescheduleBookingRequest $request, Booking $booking): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        try {
+            $this->bookings->reschedule(
+                $booking,
+                $request->string('booking_date')->toString(),
+                $request->input('slots'),
+                $user
+            );
+        } catch (BookingConflictException $exception) {
+            throw ValidationException::withMessages([
+                $exception->field => $exception->getMessage(),
+            ]);
+        }
+
+        return back()->with('booking.rescheduled', 'The booking has been rescheduled.');
     }
 }
