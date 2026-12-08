@@ -371,14 +371,14 @@ Sale item: `id`, `sale_id`, `product_id`, `product_name` (snapshot), `unit_price
 | BR-01 | Only two sports are offered: Badminton and Pickleball. |
 | BR-02 | Bookings may only be made for today or a future date; past dates are rejected. |
 | BR-03 | Time slots are fixed one-hour periods from 08:00 to 23:00. |
-| BR-04 | A slot is unavailable if any **Pending** or **Confirmed** booking occupies it. **Blocked** and **Cancelled** bookings do not block availability. |
+| BR-04 | A slot is unavailable if a **Confirmed** booking occupies it. A **Pending** booking does not block availability: another booking may take the same slot, with a warning that it may be rescheduled if the pending booking is confirmed. **Blocked** and **Cancelled** bookings do not block availability. |
 | BR-05 | A court closed by an admin rejects all new bookings for that sport and date range. |
-| BR-06 | Availability is re-checked atomically at booking creation, manual booking creation, and any status change to Pending or Confirmed. Conflicts are rejected with a clear message; no duplicate reservation is ever created. |
+| BR-06 | Availability is re-checked atomically at booking creation, manual booking creation, rescheduling, and any status change to Confirmed. Confirmed conflicts are rejected with a clear message; no duplicate reservation is ever created. Overlaps involving Pending bookings are allowed and flagged as potential conflicts on the staff/admin dashboard. |
 | BR-07 | Booking total = current sport rate × number of selected slots. The system computes it; the client cannot override it. |
 | BR-08 | POS sale total = sum of (current active catalogue price × quantity) for all items. Client-submitted prices are ignored. |
 | BR-09 | Member payments are manual GCash transfers evidenced by an uploaded receipt. There is no automated verification, partial payment, or refund in v1. |
-| BR-10 | New member bookings start as **Pending**; staff verify and confirm them. Manual staff bookings start as **Confirmed** and require no receipt. |
-| BR-11 | Status transitions: Pending → Confirmed or Blocked; any processed status → Pending; Pending/Confirmed → Cancelled (member until slot start, staff at any time). |
+| BR-10 | New member bookings start as **Pending**; staff verify and confirm them. Confirming a pending booking over another pending booking is allowed and flags the overlap for staff resolution. Manual staff bookings start as **Confirmed** and require no receipt. |
+| BR-11 | Status transitions: Pending → Confirmed or Blocked; any processed status → Pending; Pending/Confirmed → Cancelled (member until slot start, staff at any time). A Pending → Confirmed transition is rejected only when another **Confirmed** booking holds the same slot. |
 | BR-12 | Usernames are trimmed and lower-cased; passwords are at least 8 characters and stored hashed; emails are unique. |
 | BR-13 | Timestamps are stored in UTC and displayed in the club's local timezone. |
 | BR-14 | Notification delivery is best-effort and never blocks a booking. |
