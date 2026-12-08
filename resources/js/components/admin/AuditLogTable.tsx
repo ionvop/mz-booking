@@ -51,6 +51,18 @@ function formatDateTime(isoDate: string | null): string {
     });
 }
 
+function formatAuditValue(value: unknown): string {
+    if (value === null || value === undefined) {
+        return '—';
+    }
+
+    if (typeof value === 'string') {
+        return value;
+    }
+
+    return JSON.stringify(value) ?? '—';
+}
+
 function actorName(log: AuditLogListItem): string {
     return (
         log.actor?.full_name ??
@@ -89,10 +101,8 @@ function DetailValues({ values }: { values: Record<string, unknown> | null }) {
                     className="grid gap-1 px-3 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
                 >
                     <dt className="text-xs font-medium text-muted">{key}</dt>
-                    <dd className="break-words text-sm text-ink">
-                        {typeof value === 'object' && value !== null
-                            ? JSON.stringify(value)
-                            : String(value ?? '—')}
+                    <dd className="text-sm break-words text-ink">
+                        {formatAuditValue(value)}
                     </dd>
                 </div>
             ))}
@@ -106,8 +116,9 @@ export default function AuditLogTable({
     actors,
     filters,
 }: Props) {
-    const [selectedLog, setSelectedLog] =
-        useState<AuditLogListItem | null>(null);
+    const [selectedLog, setSelectedLog] = useState<AuditLogListItem | null>(
+        null,
+    );
 
     function applyFilters(next: Partial<AuditFilters>): void {
         const query = { ...filters, ...next };
@@ -153,10 +164,7 @@ export default function AuditLogTable({
                         >
                             <option value="">All actions</option>
                             {actions.map((option) => (
-                                <option
-                                    key={option.value}
-                                    value={option.value}
-                                >
+                                <option key={option.value} value={option.value}>
                                     {option.label}
                                 </option>
                             ))}
@@ -179,10 +187,7 @@ export default function AuditLogTable({
                         >
                             <option value="">All staff</option>
                             {actors.map((actor) => (
-                                <option
-                                    key={actor.id}
-                                    value={String(actor.id)}
-                                >
+                                <option key={actor.id} value={String(actor.id)}>
                                     {actor.full_name ?? actor.username}
                                 </option>
                             ))}
@@ -270,7 +275,7 @@ export default function AuditLogTable({
                                         key={log.id}
                                         className="hover:bg-tint-1/60"
                                     >
-                                        <td className="whitespace-nowrap px-4 py-3 text-muted">
+                                        <td className="px-4 py-3 whitespace-nowrap text-muted">
                                             {formatDateTime(log.created_at)}
                                         </td>
                                         <td className="px-4 py-3">
@@ -288,7 +293,7 @@ export default function AuditLogTable({
                                                 ? `${log.subject_type} #${log.subject_id}`
                                                 : '—'}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-3 text-muted">
+                                        <td className="px-4 py-3 whitespace-nowrap text-muted">
                                             {log.ip_address ?? '—'}
                                         </td>
                                         <td className="px-4 py-3 text-right">
@@ -355,7 +360,7 @@ export default function AuditLogTable({
                             </div>
                             <div className="sm:col-span-2">
                                 <p className="text-xs text-muted">User agent</p>
-                                <p className="break-words font-medium text-ink">
+                                <p className="font-medium break-words text-ink">
                                     {selectedLog.user_agent ?? '—'}
                                 </p>
                             </div>
