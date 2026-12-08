@@ -61,7 +61,7 @@ test('availability_grid_has_all_courts_and_slots', function () {
     }
 });
 
-test('availability_marks_pending_and_confirmed_as_booked', function () {
+test('availability_marks_pending_and_confirmed_separately', function () {
     $date = '2026-12-20';
 
     $pending = bookingWithoutSlots(Sport::Badminton, $date, 'Pending');
@@ -78,14 +78,34 @@ test('availability_marks_pending_and_confirmed_as_booked', function () {
         $states[$cell['court'].'|'.$cell['time']] = $cell['state'];
     }
 
-    expect($states['Court 01|10:00'])->toBe('Booked')
+    expect($states['Court 01|10:00'])->toBe('Pending')
         ->and($states['Court 02|11:00'])->toBe('Booked')
         ->and($states['Court 01|11:00'])->toBe('Available')
         ->and($states['Court 02|10:00'])->toBe('Available')
         ->and(array_count_values($states))->toBe([
             'Available' => 62,
-            'Booked' => 2,
+            'Pending' => 1,
+            'Booked' => 1,
         ]);
+});
+
+test('availability_confirmed_booking_takes_precedence_over_pending_on_same_cell', function () {
+    $date = '2026-12-20';
+
+    $pending = bookingWithoutSlots(Sport::Badminton, $date, 'Pending');
+    $pending->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $confirmed = bookingWithoutSlots(Sport::Badminton, $date, 'Confirmed');
+    $confirmed->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $cells = availabilityGrid(Sport::Badminton, $date);
+
+    $state = array_values(array_filter(
+        $cells,
+        fn (array $cell): bool => $cell['court'] === 'Court 01' && $cell['time'] === '10:00'
+    ))[0]['state'];
+
+    expect($state)->toBe('Booked');
 });
 
 test('availability_ignores_blocked_and_cancelled', function () {
@@ -150,7 +170,7 @@ test('availability_uses_single_query', function () {
 test('availability_route_returns_json_grid', function () {
     $date = '2026-12-20';
 
-    $booking = bookingWithoutSlots(Sport::Badminton, $date, 'Confirmed');
+    $booking = bookingWithoutSlots(Sport::Badminton, $date, 'Pending');
     $booking->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
 
     $this->getJson(route('availability.show', [
@@ -168,5 +188,5 @@ test('availability_route_returns_json_grid', function () {
         ->assertJsonPath('cells.0.court', 'Court 01')
         ->assertJsonPath('cells.0.time', '08:00')
         ->assertJsonPath('cells.0.state', 'Available')
-        ->assertJsonPath('cells.2.state', 'Booked');
+        ->assertJsonPath('cells.2.state', 'Pending');
 });
