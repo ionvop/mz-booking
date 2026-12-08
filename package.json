@@ -1,45 +1,32 @@
 {
-    "$schema": "https://www.schemastore.org/package.json",
-    "private": true,
-    "type": "module",
-    "scripts": {
-        "build": "vp build",
-        "build:ssr": "vp build && vp build --ssr",
-        "dev": "vp dev",
-        "check": "vp check",
-        "check:fix": "vp check --fix",
-        "types:check": "tsc --noEmit"
-    },
-    "dependencies": {
-        "@inertiajs/react": "^3.0.0",
-        "@inertiajs/vite": "^3.0.0",
-        "@tailwindcss/vite": "^4.1.11",
-        "@types/react": "^19.2.0",
-        "@types/react-dom": "^19.2.0",
-        "@vitejs/plugin-react": "^6.2.0",
-        "clsx": "^2.1.1",
-        "concurrently": "^10.0.3",
-        "laravel-vite-plugin": "^3.1",
-        "react": "^19.2.0",
-        "react-dom": "^19.2.0",
-        "tailwind-merge": "^3.0.1",
-        "tailwindcss": "^4.0.0",
-        "typescript": "^5.7.2",
-        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
-    },
-    "devDependencies": {
-        "@laravel/vite-plugin-wayfinder": "^0.1.3",
-        "@types/node": "^22.13.5",
-        "oxc-transform-react": "^0.156.0",
-        "vite-plus": "1.8.0"
-    },
-    "optionalDependencies": {
-        "@laravel/multiplex": "^0.4.1",
-        "@rollup/rollup-linux-x64-gnu": "4.9.5",
-        "@tailwindcss/oxide-linux-x64-gnu": "^4.0.1",
-        "lightningcss-linux-x64-gnu": "^1.29.1"
-    },
-    "overrides": {
-        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
-    }
+  "name": "mz-booking",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "serve": "php public/api/tools/init.php && npm run build && php -S localhost:8000 -t dist",
+    "tool:init": "php public/api/tools/init.php",
+    "tool:export": "php public/api/tools/export.php",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@rolldown/plugin-babel": "^0.3.0",
+    "@types/babel__core": "^7.20.5",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "oxlint": "^1.90.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.6"
+  }
 }
