@@ -19,6 +19,7 @@ type DashboardStatistics = {
     total_bookings: number;
     awaiting_confirmation: number;
     confirmed_revenue: number;
+    potential_conflicts: number;
     total_pos_sales: number;
 };
 
@@ -86,6 +87,12 @@ export default function Dashboard({
                         label="Awaiting confirmation"
                         value={statistics.awaiting_confirmation}
                         context="Needs your review"
+                        className="border border-line shadow-none"
+                    />
+                    <StatCard
+                        label="Potential conflicts"
+                        value={statistics.potential_conflicts}
+                        context="Overlapping bookings"
                         className="border border-line shadow-none"
                     />
                     {isAdmin && (
