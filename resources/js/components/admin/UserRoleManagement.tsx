@@ -2,8 +2,9 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 
 import Modal from '@/components/ui/Modal';
+import Pagination from '@/components/ui/Pagination';
 import { role as updateUserRole } from '@/routes/admin/users';
-import type { Role } from '@/types';
+import type { Paginated, Role } from '@/types';
 
 export type ManagedUser = {
     id: number;
@@ -19,7 +20,8 @@ type PendingRoleChange = {
 };
 
 type Props = {
-    users: ManagedUser[];
+    users: Paginated<ManagedUser>;
+    pageUrl: (page: number) => string;
 };
 
 const roles: { value: Role; label: string }[] = [
@@ -31,7 +33,7 @@ const roles: { value: Role; label: string }[] = [
 const selectClass =
     'w-full rounded-md border border-line bg-card px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20';
 
-export default function UserRoleManagement({ users }: Props) {
+export default function UserRoleManagement({ users, pageUrl }: Props) {
     const [pendingChange, setPendingChange] =
         useState<PendingRoleChange | null>(null);
     const [processing, setProcessing] = useState(false);
@@ -86,7 +88,7 @@ export default function UserRoleManagement({ users }: Props) {
                         </p>
                     </div>
                     <span className="text-sm text-muted">
-                        {users.length} {users.length === 1 ? 'user' : 'users'}
+                        {users.total} {users.total === 1 ? 'user' : 'users'}
                     </span>
                 </div>
 
@@ -106,7 +108,7 @@ export default function UserRoleManagement({ users }: Props) {
                             </tr>
                         </thead>
                         <tbody>
-                            {users.length === 0 ? (
+                            {users.data.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan={3}
@@ -116,7 +118,7 @@ export default function UserRoleManagement({ users }: Props) {
                                     </td>
                                 </tr>
                             ) : (
-                                users.map((user) => (
+                                users.data.map((user) => (
                                     <tr
                                         key={user.id}
                                         className="border-b border-line last:border-0"
@@ -170,6 +172,8 @@ export default function UserRoleManagement({ users }: Props) {
                         </tbody>
                     </table>
                 </div>
+
+                <Pagination meta={users} urlForPage={pageUrl} />
             </section>
 
             <Modal
