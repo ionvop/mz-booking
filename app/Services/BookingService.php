@@ -185,6 +185,55 @@ class BookingService
     }
 
     /**
+     * Move a booking to a new date and slot set, recalculating its amount.
+     *
+     * The booking's own slots are excluded from the conflict check so they
+     * can be retained or rearranged without blocking the change. Sport,
+     * status, receipt and customer details are deliberately left untouched.
+     */
+    public function reschedule(Booking $booking, string $bookingDate, mixed $slots, ?User $user = null): Booking
+    {
+        if ($user !== null) {
+            Gate::forUser($user)->authorize('reschedule', $booking);
+        }
+
+        $date = Carbon::parse($bookingDate)->toDateString();
+        $normalisedSlots = $this->normaliseSlots($booking->sport, $slots);
+
+        $this->assertDateNotPast($date);
+        $this->assertCourtsOpen($booking->sport, $normalisedSlots);
+
+        return DB::transaction(function () use ($booking, $date, $normalisedSlots): Booking {
+            /** @var Booking $locked */
+            $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($locked->status, [BookingStatus::Pending, BookingStatus::Confirmed], true)) {
+                throw ValidationException::withMessages([
+                    'booking' => 'Only pending or confirmed bookings can be rescheduled.',
+                ]);
+            }
+
+            $this->assertSlotsAvailable($locked->sport, $date, $normalisedSlots, $locked->id);
+
+            $amount = $this->currentRate($locked->sport) * count($normalisedSlots);
+
+            $locked->update([
+                'booking_date' => $date,
+                'amount' => $amount,
+            ]);
+
+            $locked->slots()->delete();
+            $locked->slots()->createMany($normalisedSlots);
+
+            $booking->booking_date = $locked->booking_date;
+            $booking->amount = $locked->amount;
+            $booking->unsetRelation('slots');
+
+            return $booking;
+        });
+    }
+
+    /**
      * Normalise and de-duplicate the submitted slots.
      *
      * @return list<array{court: string, time: string}>
