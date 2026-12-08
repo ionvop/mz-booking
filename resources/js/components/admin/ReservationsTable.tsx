@@ -13,6 +13,7 @@ import type { BookingStatus, Slot, Sport } from '@/types';
 export type ReservationListItem = {
     id: number;
     customer: string;
+    customer_phone: string | null;
     sport: Sport;
     booking_date: string;
     slots: Slot[];
@@ -208,6 +209,11 @@ export default function ReservationsTable({
                                         <p className="mt-1 text-xs text-muted">
                                             #{booking.id}
                                         </p>
+                                        {booking.customer_phone && (
+                                            <p className="mt-1 truncate text-xs text-muted">
+                                                {booking.customer_phone}
+                                            </p>
+                                        )}
                                     </div>
                                     <div>{booking.sport}</div>
                                     <div>{courts}</div>
