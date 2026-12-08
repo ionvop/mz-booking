@@ -167,17 +167,13 @@ export default function AvailabilityGrid({
                                     <span className="block whitespace-nowrap">
                                         {formatTimeRange(time)}
                                     </span>
-                                    <span className="mt-0.5 block text-[10px] font-normal text-muted">
-                                        {formatCurrency(rate)}
-                                    </span>
                                 </th>
                                 {courts.map((court) => {
                                     const key = `${court}|${time}`;
+                                    const cell = cellMap.get(key);
                                     const selected = selectedKeys.has(key);
-                                    const state = cellState(
-                                        cellMap.get(key),
-                                        selected,
-                                    );
+                                    const state = cellState(cell, selected);
+                                    const cellRate = cell?.rate ?? rate;
                                     const disabled =
                                         state === 'Booked' ||
                                         state === 'Closed';
@@ -191,7 +187,7 @@ export default function AvailabilityGrid({
                                                 type="button"
                                                 disabled={disabled}
                                                 aria-pressed={selected}
-                                                aria-label={`${court} at ${formatTime(time)}: ${state}`}
+                                                aria-label={`${court} at ${formatTime(time)}, ${formatCurrency(cellRate)}: ${state}`}
                                                 onClick={() =>
                                                     onToggleSlot({
                                                         court,
@@ -199,11 +195,19 @@ export default function AvailabilityGrid({
                                                     })
                                                 }
                                                 className={cn(
-                                                    'w-full rounded-md border px-2 py-2 text-[11px] font-semibold transition',
+                                                    'flex w-full flex-col items-center justify-center gap-0.5 rounded-md border px-2 py-2 text-[11px] font-semibold transition',
                                                     stateStyles[state],
                                                 )}
                                             >
-                                                {state}
+                                                <span className="whitespace-nowrap">
+                                                    {formatTime(time)}
+                                                </span>
+                                                <span className="text-[10px] font-normal opacity-80">
+                                                    {formatCurrency(cellRate)}
+                                                </span>
+                                                <span className="whitespace-nowrap">
+                                                    {state}
+                                                </span>
                                             </button>
                                         </td>
                                     );
