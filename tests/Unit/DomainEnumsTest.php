@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AuditAction;
 use App\Enums\AvailabilityState;
 use App\Enums\BookingSlotTime;
 use App\Enums\BookingStatus;
@@ -83,4 +84,28 @@ test('payment_method_enum_matches_srs_values', function () {
         ->and(PaymentMethod::Card->label())->toBe('Card');
 
     expect(PaymentMethod::tryFrom('GCash'))->toBe(PaymentMethod::GCash);
+});
+
+test('audit_action_enum_exposes_all_recorded_admin_actions', function () {
+    expect(AuditAction::cases())->toBe([
+        AuditAction::BookingRescheduled,
+        AuditAction::BookingStatusChanged,
+        AuditAction::BookingWalkInCreated,
+        AuditAction::BookingCancelled,
+        AuditAction::ProductCreated,
+        AuditAction::ProductUpdated,
+        AuditAction::ProductDeleted,
+        AuditAction::ProductToggled,
+        AuditAction::SettingsUpdated,
+        AuditAction::UserRoleChanged,
+        AuditAction::SaleRecorded,
+        AuditAction::SaleReversed,
+    ]);
+
+    expect(AuditAction::BookingRescheduled->value)->toBe('BookingRescheduled')
+        ->and(AuditAction::BookingRescheduled->label())->toBe('Booking rescheduled')
+        ->and(AuditAction::ProductUpdated->label())->toBe('Product updated')
+        ->and(AuditAction::SaleReversed->label())->toBe('Sale reversed');
+
+    expect(AuditAction::tryFrom('SettingsUpdated'))->toBe(AuditAction::SettingsUpdated);
 });
