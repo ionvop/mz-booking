@@ -115,17 +115,65 @@ test('dashboard_flags_bookings_with_potential_conflicts', function () {
     $response->assertInertia(fn (AssertableInertia $page) => $page
         ->component('admin/Dashboard')
         ->where('statistics.potential_conflicts', 2)
-        ->has('bookings', 3)
+        ->has('bookings.data', 3)
         ->etc()
     );
 
-    $flags = collect($response->viewData('page')['props']['bookings'])
+    $flags = collect($response->viewData('page')['props']['bookings']['data'])
         ->mapWithKeys(fn (array $booking): array => [$booking['id'] => $booking['potential_conflict']])
         ->all();
 
     expect($flags[$first->id])->toBeTrue()
         ->and($flags[$second->id])->toBeTrue()
         ->and($flags[$unrelated->id])->toBeFalse();
+});
+
+test('dashboard_bookings_and_users_are_paginated', function () {
+    $admin = User::factory()->admin()->create();
+
+    for ($index = 0; $index < 12; $index++) {
+        dashboardBooking([
+            'status' => $index < 6
+                ? BookingStatus::Pending
+                : BookingStatus::Confirmed,
+        ]);
+    }
+
+    User::factory()->count(12)->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('admin/Dashboard')
+            ->where('bookings.current_page', 1)
+            ->where('bookings.last_page', 2)
+            ->where('bookings.total', 12)
+            ->has('bookings.data', 10)
+            ->where('users.current_page', 1)
+            ->where('users.last_page', 3)
+            ->where('users.total', 25)
+            ->has('users.data', 10)
+            ->etc()
+        );
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard', [
+            'status' => 'Pending',
+            'bookings_page' => 2,
+            'users_page' => 2,
+        ]))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('admin/Dashboard')
+            ->where('status', 'Pending')
+            ->where('bookings.current_page', 2)
+            ->where('bookings.total', 6)
+            ->has('bookings.data', 0)
+            ->where('users.current_page', 2)
+            ->has('users.data', 10)
+            ->etc()
+        );
 });
 
 test('dashboard_hidden_from_members', function () {
