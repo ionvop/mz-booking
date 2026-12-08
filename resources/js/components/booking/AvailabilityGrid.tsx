@@ -26,6 +26,8 @@ const stateStyles: Record<CellState, string> = {
     Available:
         'border-line bg-card text-dark hover:border-primary hover:bg-tint-1',
     Selected: 'border-primary bg-primary text-card',
+    Pending:
+        'border-warning bg-warning-bg text-warning hover:border-warning hover:bg-warning/10',
     Booked: 'border-line bg-error-bg text-error cursor-not-allowed',
     Closed: 'border-line bg-page text-muted cursor-not-allowed',
 };
@@ -33,6 +35,7 @@ const stateStyles: Record<CellState, string> = {
 const legend: readonly { state: CellState; label: string }[] = [
     { state: 'Available', label: 'Available' },
     { state: 'Selected', label: 'Selected' },
+    { state: 'Pending', label: 'Pending' },
     { state: 'Booked', label: 'Booked' },
     { state: 'Closed', label: 'Closed' },
 ];
@@ -71,6 +74,10 @@ export default function AvailabilityGrid({
         cells.map((cell) => [`${cell.court}|${cell.time}`, cell]),
     );
     const total = rate * selectedSlots.length;
+    const hasPendingSelection = selectedSlots.some((slot) => {
+        const cell = cellMap.get(`${slot.court}|${slot.time}`);
+        return cell?.state === 'Pending';
+    });
 
     return (
         <div className="space-y-4">
@@ -97,6 +104,16 @@ export default function AvailabilityGrid({
                     className="rounded-md border border-error bg-error-bg px-4 py-3 text-sm text-error"
                 >
                     {conflictMessage}
+                </div>
+            )}
+
+            {hasPendingSelection && (
+                <div
+                    role="status"
+                    className="rounded-md border border-warning bg-warning-bg px-4 py-3 text-sm text-warning"
+                >
+                    One or more selected slots have a pending booking. If that
+                    booking is confirmed, your booking may be rescheduled.
                 </div>
             )}
 
