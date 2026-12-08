@@ -91,6 +91,14 @@ export default function Create() {
         () => cells.filter((cell) => cell.state === 'Available').length,
         [cells],
     );
+    const hasPendingSlot = useMemo(() => {
+        const states = new Map(
+            cells.map((cell) => [`${cell.court}|${cell.time}`, cell.state]),
+        );
+        return selectedSlots.some(
+            (slot) => states.get(`${slot.court}|${slot.time}`) === 'Pending',
+        );
+    }, [cells, selectedSlots]);
 
     function handleSportChange(nextSport: Sport): void {
         if (nextSport === sport) {
@@ -188,6 +196,7 @@ export default function Create() {
                                 date={date}
                                 slots={selectedSlots}
                                 rate={rate}
+                                hasPendingSlot={hasPendingSlot}
                                 onConflict={handleConflict}
                                 onBack={() => setStep(2)}
                             />
