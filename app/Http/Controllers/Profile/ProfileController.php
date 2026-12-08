@@ -57,6 +57,7 @@ class ProfileController extends Controller
                 'username' => $user->username,
                 'full_name' => $user->full_name,
                 'email' => $user->email,
+                'phone' => $user->phone,
                 'avatar_url' => $user->avatar_path
                     ? route('media.avatar', $user)
                     : null,
@@ -84,7 +85,7 @@ class ProfileController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $user->update(Arr::only($request->validated(), ['full_name', 'email']));
+        $user->update(Arr::only($request->validated(), ['full_name', 'email', 'phone']));
 
         $avatar = $request->file('avatar');
 
