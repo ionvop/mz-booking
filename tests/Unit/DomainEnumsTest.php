@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AvailabilityState;
 use App\Enums\BookingSlotTime;
 use App\Enums\BookingStatus;
 use App\Enums\PaymentMethod;
@@ -50,6 +51,21 @@ test('booking_status_enum_matches_srs_values', function () {
         ->and(BookingStatus::tryFrom('Confirmed'))->toBe(BookingStatus::Confirmed)
         ->and(BookingStatus::tryFrom('Blocked'))->toBe(BookingStatus::Blocked)
         ->and(BookingStatus::tryFrom('Cancelled'))->toBe(BookingStatus::Cancelled);
+
+    expect(BookingStatus::blockingStatuses())->toBe([BookingStatus::Confirmed])
+        ->and(BookingStatus::activeStatuses())->toBe([BookingStatus::Pending, BookingStatus::Confirmed]);
+});
+
+test('availability_state_enum_exposes_pending_cell_state', function () {
+    expect(AvailabilityState::cases())->toBe([
+        AvailabilityState::Available,
+        AvailabilityState::Pending,
+        AvailabilityState::Booked,
+        AvailabilityState::Closed,
+    ]);
+
+    expect(AvailabilityState::Pending->value)->toBe('Pending')
+        ->and(AvailabilityState::Pending->label())->toBe('Pending');
 });
 
 test('payment_method_enum_matches_srs_values', function () {
