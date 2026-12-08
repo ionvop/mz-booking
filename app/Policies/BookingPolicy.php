@@ -34,6 +34,14 @@ class BookingPolicy
     }
 
     /**
+     * Determine whether the user can reschedule the given booking.
+     */
+    public function reschedule(User $user, Booking $booking): bool
+    {
+        return $this->isStaff($user);
+    }
+
+    /**
      * Determine whether the user can create a walk-in booking.
      */
     public function createWalkIn(User $user): bool
