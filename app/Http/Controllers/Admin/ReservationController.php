@@ -67,6 +67,7 @@ class ReservationController extends Controller
                     ?? $booking->customer_name
                     ?? $booking->customer_email
                     ?? 'Walk-in',
+                'customer_phone' => $booking->user?->phone,
                 'sport' => $booking->sport->value,
                 'booking_date' => $booking->booking_date->toDateString(),
                 'slots' => $booking->slots->map(fn ($slot): array => [
