@@ -81,9 +81,12 @@ export default function Pagination({
             )}
         >
             <p className="text-xs text-muted">
-                Showing <span className="font-semibold text-ink">{from ?? 0}</span>
+                Showing{' '}
+                <span className="font-semibold text-ink">{from ?? 0}</span>
                 {'–'}
-                <span className="font-semibold text-ink">{to ?? 0}</span> of{' '}
+                <span className="font-semibold text-ink">
+                    {to ?? 0}
+                </span> of{' '}
                 <span className="font-semibold text-ink">{total}</span>
             </p>
 
