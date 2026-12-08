@@ -17,5 +17,6 @@ class DemoDataSeeder extends Seeder
         $this->call(DatabaseSeeder::class);
         $this->call(BookingSeeder::class);
         $this->call(PosSaleSeeder::class);
+        $this->call(AuditLogSeeder::class);
     }
 }
