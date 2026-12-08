@@ -50,7 +50,7 @@ test('staff_can_block_pending_booking_with_reason', function () {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('staff/Dashboard')
-            ->where('bookings.0.block_reason', 'Court maintenance')
+            ->where('bookings.data.0.block_reason', 'Court maintenance')
             ->etc()
         );
 });
@@ -66,7 +66,7 @@ test('reservations_expose_customer_phone', function () {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('staff/Dashboard')
-            ->where('bookings.0.customer_phone', '555-0199')
+            ->where('bookings.data.0.customer_phone', '555-0199')
             ->etc()
         );
 });
@@ -145,8 +145,8 @@ test('reservations_filter_by_status', function () {
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('staff/Dashboard')
             ->where('status', 'Pending')
-            ->has('bookings', 1)
-            ->where('bookings.0.id', $pending->id)
+            ->has('bookings.data', 1)
+            ->where('bookings.data.0.id', $pending->id)
             ->etc()
         );
 
@@ -156,13 +156,52 @@ test('reservations_filter_by_status', function () {
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('staff/Dashboard')
             ->where('status', 'All')
-            ->has('bookings', 4)
+            ->has('bookings.data', 4)
             ->etc()
         );
 
     expect(Booking::query()->whereKey($confirmed->id)->exists())->toBeTrue()
         ->and(Booking::query()->whereKey($blocked->id)->exists())->toBeTrue()
         ->and(Booking::query()->whereKey($cancelled->id)->exists())->toBeTrue();
+});
+
+test('reservations_are_paginated_and_filtered', function () {
+    $staff = User::factory()->staff()->create();
+
+    for ($index = 0; $index < 12; $index++) {
+        reservationBooking([
+            'status' => $index < 6
+                ? BookingStatus::Pending
+                : BookingStatus::Confirmed,
+        ]);
+    }
+
+    $this->actingAs($staff)
+        ->get(route('staff.dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('staff/Dashboard')
+            ->where('bookings.current_page', 1)
+            ->where('bookings.last_page', 2)
+            ->where('bookings.total', 12)
+            ->has('bookings.data', 10)
+            ->etc()
+        );
+
+    $this->actingAs($staff)
+        ->get(route('staff.dashboard', [
+            'status' => 'Pending',
+            'bookings_page' => 2,
+        ]))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('staff/Dashboard')
+            ->where('status', 'Pending')
+            ->where('bookings.current_page', 2)
+            ->where('bookings.total', 6)
+            ->has('bookings.data', 0)
+            ->etc()
+        );
 });
 
 test('member_cannot_access_reservations', function () {
