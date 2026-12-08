@@ -32,8 +32,8 @@ test('sales_history_filters_by_date', function () {
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('pos/Index')
             ->where('date', '2026-12-05')
-            ->has('sales', 1)
-            ->where('sales.0.id', $matching->id)
+            ->has('sales.data', 1)
+            ->where('sales.data.0.id', $matching->id)
             ->where('sales_total', 120)
             ->etc()
         );
@@ -66,9 +66,47 @@ test('sales_history_filters_by_viewer_local_date', function () {
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('pos/Index')
             ->where('date', '2027-01-01')
-            ->has('sales', 1)
-            ->where('sales.0.id', $matching->id)
+            ->has('sales.data', 1)
+            ->where('sales.data.0.id', $matching->id)
             ->where('sales_total', 120)
+            ->etc()
+        );
+});
+
+test('sales_history_is_paginated_and_filtered', function () {
+    $staff = User::factory()->staff()->create();
+
+    for ($index = 0; $index < 12; $index++) {
+        reversalSale([
+            'staff_user_id' => $staff->id,
+            'created_at' => '2026-12-05 10:30:00',
+        ]);
+    }
+
+    $this->actingAs($staff)
+        ->get(route('pos.index'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('pos/Index')
+            ->where('sales.current_page', 1)
+            ->where('sales.last_page', 2)
+            ->where('sales.total', 12)
+            ->has('sales.data', 10)
+            ->etc()
+        );
+
+    $this->actingAs($staff)
+        ->get(route('pos.index', [
+            'date' => '2026-12-05',
+            'sales_page' => 2,
+        ]))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('pos/Index')
+            ->where('date', '2026-12-05')
+            ->where('sales.current_page', 2)
+            ->where('sales.total', 12)
+            ->has('sales.data', 2)
             ->etc()
         );
 });
@@ -107,16 +145,16 @@ test('sales_history_shows_items_and_staff', function () {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('pos/Index')
-            ->where('sales.0.id', $sale->id)
-            ->where('sales.0.customer_name', 'Juan Dela Cruz')
-            ->where('sales.0.payment_method', PaymentMethod::GCash->value)
-            ->where('sales.0.item_count', 2)
-            ->where('sales.0.total', 91)
-            ->where('sales.0.staff.full_name', 'Ana Reyes')
-            ->where('sales.0.items.0.product_name', 'Iced tea')
-            ->where('sales.0.items.0.unit_price', 45.5)
-            ->where('sales.0.items.0.quantity', 2)
-            ->where('sales.0.created_at', $sale->created_at?->toISOString())
+            ->where('sales.data.0.id', $sale->id)
+            ->where('sales.data.0.customer_name', 'Juan Dela Cruz')
+            ->where('sales.data.0.payment_method', PaymentMethod::GCash->value)
+            ->where('sales.data.0.item_count', 2)
+            ->where('sales.data.0.total', 91)
+            ->where('sales.data.0.staff.full_name', 'Ana Reyes')
+            ->where('sales.data.0.items.0.product_name', 'Iced tea')
+            ->where('sales.data.0.items.0.unit_price', 45.5)
+            ->where('sales.data.0.items.0.quantity', 2)
+            ->where('sales.data.0.created_at', $sale->created_at?->toISOString())
             ->etc()
         );
 });
