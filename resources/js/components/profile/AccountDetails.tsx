@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
 import { update } from '@/actions/App/Http/Controllers/Profile/ProfileController';
+import { Icon } from '@/components/ui/icons';
 import type { User } from '@/types';
 
 type AccountDetailsProps = {
@@ -77,13 +78,32 @@ export default function AccountDetails({ user }: AccountDetailsProps) {
                     </div>
 
                     <div className="space-y-1.5">
-                        <label
-                            htmlFor="profile-email"
-                            className="text-sm font-medium text-ink"
-                        >
-                            Email address{' '}
-                            <span className="text-muted">(optional)</span>
-                        </label>
+                        <div className="group relative flex items-center gap-1.5">
+                            <label
+                                htmlFor="profile-email"
+                                className="text-sm font-medium text-ink"
+                            >
+                                Email address{' '}
+                                <span className="text-muted">(optional)</span>
+                            </label>
+                            <button
+                                type="button"
+                                aria-label="Why is an email address needed?"
+                                aria-describedby="profile-email-google-tooltip"
+                                className="inline-flex rounded-full text-muted transition hover:text-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                            >
+                                <Icon name="info" className="h-4 w-4" />
+                            </button>
+                            <span
+                                id="profile-email-google-tooltip"
+                                role="tooltip"
+                                className="pointer-events-none invisible absolute bottom-full left-0 z-10 mb-2 w-full max-w-xs rounded-md bg-ink px-3 py-2 text-xs leading-relaxed text-card opacity-0 shadow-sm transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+                            >
+                                This email address is used to sign in with
+                                Google. Use the same address as your Google
+                                account.
+                            </span>
+                        </div>
                         <input
                             id="profile-email"
                             type="email"
