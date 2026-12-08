@@ -306,26 +306,61 @@ test('my_bookings_lists_only_own_bookings', function () {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('bookings/Index')
-            ->has('bookings', 2)
-            ->where('bookings.0.id', $newer->id)
-            ->where('bookings.0.sport', $newer->sport->value)
-            ->where('bookings.0.booking_date', '2026-12-20')
-            ->where('bookings.0.status', $newer->status->value)
-            ->where('bookings.0.amount', (int) $newer->amount)
-            ->where('bookings.0.receipt_name', null)
-            ->where('bookings.0.receipt_url', null)
-            ->where('bookings.0.can_cancel', true)
-            ->where('bookings.0.cancel_url', route('bookings.cancel', $newer))
-            ->has('bookings.0.slots', $newer->slots->count())
-            ->where('bookings.0.slots.0.court', $newer->slots->first()->court)
-            ->where('bookings.0.slots.0.time', $newer->slots->first()->time)
-            ->where('bookings.1.id', $older->id)
-            ->where('bookings.1.receipt_name', 'older.png')
-            ->where('bookings.1.receipt_url', route('bookings.receipt', $older))
+            ->has('bookings.data', 2)
+            ->where('bookings.data.0.id', $newer->id)
+            ->where('bookings.data.0.sport', $newer->sport->value)
+            ->where('bookings.data.0.booking_date', '2026-12-20')
+            ->where('bookings.data.0.status', $newer->status->value)
+            ->where('bookings.data.0.amount', (int) $newer->amount)
+            ->where('bookings.data.0.receipt_name', null)
+            ->where('bookings.data.0.receipt_url', null)
+            ->where('bookings.data.0.can_cancel', true)
+            ->where('bookings.data.0.cancel_url', route('bookings.cancel', $newer))
+            ->has('bookings.data.0.slots', $newer->slots->count())
+            ->where('bookings.data.0.slots.0.court', $newer->slots->first()->court)
+            ->where('bookings.data.0.slots.0.time', $newer->slots->first()->time)
+            ->where('bookings.data.1.id', $older->id)
+            ->where('bookings.data.1.receipt_name', 'older.png')
+            ->where('bookings.data.1.receipt_url', route('bookings.receipt', $older))
             ->etc()
         );
 
     expect(Booking::query()->whereKey($foreign->id)->exists())->toBeTrue();
+});
+
+test('my_bookings_are_paginated', function () {
+    $user = User::factory()->create();
+
+    $bookings = Booking::factory()
+        ->withoutAfterCreating()
+        ->for($user)
+        ->count(12)
+        ->create(['booking_date' => now()->addDay()->toDateString()]);
+
+    $this->actingAs($user)
+        ->get(route('bookings.index'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('bookings/Index')
+            ->where('bookings.current_page', 1)
+            ->where('bookings.last_page', 2)
+            ->where('bookings.per_page', 10)
+            ->where('bookings.total', 12)
+            ->has('bookings.data', 10)
+            ->etc()
+        );
+
+    $this->actingAs($user)
+        ->get(route('bookings.index', ['bookings_page' => 2]))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('bookings/Index')
+            ->where('bookings.current_page', 2)
+            ->has('bookings.data', 2)
+            ->where('bookings.data.0.id', $bookings[10]->id)
+            ->where('bookings.data.1.id', $bookings[11]->id)
+            ->etc()
+        );
 });
 
 test('my_bookings_shows_empty_state', function () {
@@ -337,7 +372,7 @@ test('my_bookings_shows_empty_state', function () {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('bookings/Index')
-            ->has('bookings', 0)
+            ->has('bookings.data', 0)
             ->etc()
         );
 });
