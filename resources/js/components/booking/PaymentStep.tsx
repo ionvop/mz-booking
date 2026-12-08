@@ -19,6 +19,7 @@ type PaymentStepProps = {
     date: string;
     slots: readonly Slot[];
     rate: number;
+    hasPendingSlot: boolean;
     onConflict: (message: string) => void;
     onBack: () => void;
 };
@@ -28,6 +29,7 @@ export default function PaymentStep({
     date,
     slots,
     rate,
+    hasPendingSlot,
     onConflict,
     onBack,
 }: PaymentStepProps) {
@@ -117,6 +119,17 @@ export default function PaymentStep({
             </div>
 
             <form onSubmit={submit} className="space-y-6">
+                {hasPendingSlot && (
+                    <div
+                        role="status"
+                        className="rounded-md border border-warning bg-warning-bg px-4 py-3 text-sm text-warning"
+                    >
+                        One or more selected slots have a pending booking. If
+                        that booking is confirmed, your booking may be
+                        rescheduled.
+                    </div>
+                )}
+
                 <section className="grid gap-6 rounded-card border border-line bg-card p-5 shadow-sm sm:grid-cols-[200px_1fr]">
                     <div className="text-center">
                         <img
