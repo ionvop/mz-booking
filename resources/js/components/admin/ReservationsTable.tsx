@@ -18,6 +18,7 @@ export type ReservationListItem = {
     slots: Slot[];
     amount: number;
     status: BookingStatus;
+    potential_conflict: boolean;
     block_reason: string | null;
     receipt_name: string | null;
     receipt_url: string | null;
@@ -217,6 +218,11 @@ export default function ReservationsTable({
                                     </div>
                                     <div>
                                         <StatusBadge status={booking.status} />
+                                        {booking.potential_conflict && (
+                                            <p className="mt-1 text-xs font-semibold text-warning">
+                                                Potential conflict
+                                            </p>
+                                        )}
                                         {booking.block_reason && (
                                             <p className="mt-1 text-xs text-error">
                                                 {booking.block_reason}
