@@ -6,9 +6,10 @@ import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
 import ReceiptViewer from '@/components/ui/ReceiptViewer';
 import StatusBadge from '@/components/ui/StatusBadge';
+import Pagination from '@/components/ui/Pagination';
 import { formatCurrency, formatTime } from '@/lib/booking';
 import { update as reservationsUpdate } from '@/routes/admin/bookings';
-import type { BookingStatus, Slot, Sport } from '@/types';
+import type { BookingStatus, Paginated, Slot, Sport } from '@/types';
 
 export type ReservationListItem = {
     id: number;
@@ -27,9 +28,10 @@ export type ReservationListItem = {
 };
 
 type Props = {
-    bookings: ReservationListItem[];
+    bookings: Paginated<ReservationListItem>;
     status: string;
     statusUrl: (value: string) => string;
+    pageUrl: (page: number) => string;
     rates: Record<Sport, number>;
 };
 
@@ -75,6 +77,7 @@ export default function ReservationsTable({
     bookings,
     status,
     statusUrl,
+    pageUrl,
     rates,
 }: Props) {
     const [receiptBooking, setReceiptBooking] =
@@ -169,7 +172,7 @@ export default function ReservationsTable({
                 </p>
             )}
 
-            {bookings.length === 0 ? (
+            {bookings.data.length === 0 ? (
                 <EmptyState
                     title="No reservations found"
                     description="No bookings match the selected status filter."
@@ -187,7 +190,7 @@ export default function ReservationsTable({
                             <span>Status</span>
                             <span className="lg:text-right">Actions</span>
                         </div>
-                        {bookings.map((booking) => {
+                        {bookings.data.map((booking) => {
                             const courts = [
                                 ...new Set(
                                     booking.slots.map((slot) => slot.court),
@@ -298,6 +301,8 @@ export default function ReservationsTable({
                     </div>
                 </div>
             )}
+
+            <Pagination meta={bookings} urlForPage={pageUrl} />
 
             <Modal
                 open={blockBooking !== null}
