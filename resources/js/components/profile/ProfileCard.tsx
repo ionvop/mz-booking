@@ -70,6 +70,12 @@ export default function ProfileCard({ user }: ProfileCardProps) {
 
             <dl className="mx-5 border-t border-line py-3">
                 <div className="flex items-center justify-between gap-3 py-2">
+                    <dt className="text-sm text-muted">Username</dt>
+                    <dd className="text-right text-sm font-semibold break-all text-ink">
+                        {user.username}
+                    </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2">
                     <dt className="text-sm text-muted">Account type</dt>
                     <dd className="text-right text-sm font-semibold text-ink">
                         {accountTypes[user.role]}
