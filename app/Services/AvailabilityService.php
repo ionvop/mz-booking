@@ -18,13 +18,16 @@ class AvailabilityService
     /**
      * Build the full court × time availability grid for a sport and date.
      *
+     * An optional booking id excludes that booking's own slots from the
+     * occupied cells, allowing staff to see its current schedule as free.
+     *
      * @return list<array{court: string, time: string, state: value-of<AvailabilityState>, rate: float}>
      */
-    public function for(Sport $sport, CarbonImmutable $date): array
+    public function for(Sport $sport, CarbonImmutable $date, ?int $excludeBookingId = null): array
     {
         $rate = $this->currentRate($sport);
         $closedCourts = $this->closedCourts($sport);
-        $occupiedCells = $this->occupiedCells($sport, $date);
+        $occupiedCells = $this->occupiedCells($sport, $date, $excludeBookingId);
 
         $cells = [];
 
@@ -53,13 +56,19 @@ class AvailabilityService
      *
      * @return array<string, true>
      */
-    private function occupiedCells(Sport $sport, CarbonImmutable $date): array
+    private function occupiedCells(Sport $sport, CarbonImmutable $date, ?int $excludeBookingId = null): array
     {
-        $rows = DB::table('booking_slots')
+        $query = DB::table('booking_slots')
             ->join('bookings', 'bookings.id', '=', 'booking_slots.booking_id')
             ->where('bookings.sport', $sport->value)
             ->whereDate('bookings.booking_date', $date->toDateString())
-            ->whereIn('bookings.status', [BookingStatus::Pending->value, BookingStatus::Confirmed->value])
+            ->whereIn('bookings.status', [BookingStatus::Pending->value, BookingStatus::Confirmed->value]);
+
+        if ($excludeBookingId !== null) {
+            $query->where('bookings.id', '!=', $excludeBookingId);
+        }
+
+        $rows = $query
             ->select(['booking_slots.court', 'booking_slots.time'])
             ->distinct()
             ->get();
