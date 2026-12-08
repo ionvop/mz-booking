@@ -63,6 +63,7 @@ Route::middleware(['auth', 'staff'])->group(function (): void {
 
     Route::post('/admin/bookings/walk-in', [ReservationController::class, 'walkIn'])->name('admin.bookings.walk-in');
     Route::patch('/admin/bookings/{booking}', [ReservationController::class, 'update'])->name('admin.bookings.update');
+    Route::patch('/admin/bookings/{booking}/reschedule', [ReservationController::class, 'reschedule'])->name('admin.bookings.reschedule');
 });
 
 Route::middleware(['auth', 'admin'])->group(function (): void {
