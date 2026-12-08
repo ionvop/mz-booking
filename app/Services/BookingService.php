@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\AuditAction;
 use App\Enums\BookingSlotTime;
 use App\Enums\BookingStatus;
 use App\Enums\Sport;
+use App\Enums\UserRole;
 use App\Events\BookingCreated;
 use App\Exceptions\BookingConflictException;
 use App\Models\Booking;
@@ -21,6 +23,8 @@ use Throwable;
 
 class BookingService
 {
+    public function __construct(public AuditService $audit) {}
+
     /**
      * Create a pending booking from validated member input.
      *
@@ -84,7 +88,8 @@ class BookingService
         Sport $sport,
         string $bookingDate,
         string $court,
-        string $time
+        string $time,
+        ?User $actor = null,
     ): Booking {
         $date = Carbon::parse($bookingDate)->toDateString();
         $slots = $this->normaliseSlots($sport, [['court' => $court, 'time' => $time]]);
@@ -92,7 +97,7 @@ class BookingService
         $this->assertDateNotPast($date);
         $this->assertCourtsOpen($sport, $slots);
 
-        $booking = DB::transaction(function () use ($customerName, $sport, $date, $slots): Booking {
+        $booking = DB::transaction(function () use ($customerName, $sport, $date, $slots, $actor): Booking {
             $this->assertSlotsAvailable($sport, $date, $slots);
 
             $booking = Booking::query()->create([
@@ -109,6 +114,13 @@ class BookingService
 
             $booking->slots()->createMany($slots);
 
+            $this->audit->record(
+                AuditAction::BookingWalkInCreated,
+                $actor,
+                $booking,
+                after: $this->bookingSnapshot($booking),
+            );
+
             return $booking;
         });
 
@@ -124,7 +136,7 @@ class BookingService
     {
         Gate::forUser($user)->authorize('cancel', $booking);
 
-        DB::transaction(function () use ($booking): void {
+        DB::transaction(function () use ($booking, $user): void {
             /** @var Booking $locked */
             $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
@@ -141,8 +153,20 @@ class BookingService
                 throw new AuthorizationException('A booking cannot be cancelled once its first slot has started.');
             }
 
+            $before = $this->bookingSnapshot($locked);
+
             $locked->update(['status' => BookingStatus::Cancelled]);
             $booking->status = BookingStatus::Cancelled;
+
+            if (in_array($user->role, [UserRole::Staff, UserRole::Admin], true)) {
+                $this->audit->record(
+                    AuditAction::BookingCancelled,
+                    $user,
+                    $locked,
+                    before: $before,
+                    after: $this->bookingSnapshot($locked),
+                );
+            }
         });
     }
 
@@ -155,7 +179,7 @@ class BookingService
             Gate::forUser($user)->authorize('updateStatus', $booking);
         }
 
-        return DB::transaction(function () use ($booking, $status, $reason): Booking {
+        return DB::transaction(function () use ($booking, $status, $reason, $user): Booking {
             /** @var Booking $locked */
             $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
@@ -172,10 +196,21 @@ class BookingService
                 $this->assertSlotsAvailable($locked->sport, $locked->booking_date->toDateString(), $slots, $locked->id);
             }
 
+            $before = $this->bookingSnapshot($locked);
+
             $locked->update([
                 'status' => $status,
                 'block_reason' => $status === BookingStatus::Blocked ? $reason : null,
             ]);
+
+            $this->audit->record(
+                AuditAction::BookingStatusChanged,
+                $user,
+                $locked,
+                before: $before,
+                after: $this->bookingSnapshot($locked),
+                reason: $reason,
+            );
 
             $booking->status = $status;
             $booking->block_reason = $status === BookingStatus::Blocked ? $reason : null;
@@ -203,7 +238,7 @@ class BookingService
         $this->assertDateNotPast($date);
         $this->assertCourtsOpen($booking->sport, $normalisedSlots);
 
-        return DB::transaction(function () use ($booking, $date, $normalisedSlots): Booking {
+        return DB::transaction(function () use ($booking, $date, $normalisedSlots, $user): Booking {
             /** @var Booking $locked */
             $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
@@ -215,6 +250,8 @@ class BookingService
 
             $this->assertSlotsAvailable($locked->sport, $date, $normalisedSlots, $locked->id);
 
+            $before = $this->bookingSnapshot($locked);
+
             $amount = $this->currentRate($locked->sport) * count($normalisedSlots);
 
             $locked->update([
@@ -224,6 +261,14 @@ class BookingService
 
             $locked->slots()->delete();
             $locked->slots()->createMany($normalisedSlots);
+
+            $this->audit->record(
+                AuditAction::BookingRescheduled,
+                $user,
+                $locked,
+                before: $before,
+                after: $this->bookingSnapshot($locked),
+            );
 
             $booking->booking_date = $locked->booking_date;
             $booking->amount = $locked->amount;
@@ -396,6 +441,25 @@ class BookingService
         $rate = Setting::get($sport->rateSettingKey(), $sport->defaultRate());
 
         return is_numeric($rate) ? (float) $rate : (float) $sport->defaultRate();
+    }
+
+    /**
+     * Build a compact snapshot of a booking for the audit trail.
+     *
+     * @return array<string, mixed>
+     */
+    private function bookingSnapshot(Booking $booking): array
+    {
+        return [
+            'booking_date' => $booking->booking_date->toDateString(),
+            'slots' => $booking->slots()->get()->map(fn ($slot): array => [
+                'court' => $slot->court,
+                'time' => $slot->time,
+            ])->all(),
+            'amount' => (float) $booking->amount,
+            'status' => $booking->status->value,
+            'block_reason' => $booking->block_reason,
+        ];
     }
 
     /**
