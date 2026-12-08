@@ -36,6 +36,60 @@ test('profile_update_validates_name_email_and_avatar', function () {
         ->and($user->fresh()->email)->not->toBe('taken@example.com');
 });
 
+test('profile_update_stores_phone', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->put(route('profile.update'), [
+            'full_name' => 'Valid Name',
+            'phone' => '+1 (555) 123-4567',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect($user->fresh()->phone)->toBe('+1 (555) 123-4567');
+});
+
+test('profile_update_rejects_phone_longer_than_twenty_characters', function () {
+    $user = User::factory()->create(['phone' => 'Original Phone']);
+
+    $this->actingAs($user)
+        ->put(route('profile.update'), [
+            'full_name' => 'Valid Name',
+            'phone' => str_repeat('1', 21),
+        ])
+        ->assertSessionHasErrors('phone');
+
+    expect($user->fresh()->phone)->toBe('Original Phone');
+});
+
+test('profile_update_can_clear_phone', function () {
+    $user = User::factory()->create(['phone' => '123-4567']);
+
+    $this->actingAs($user)
+        ->put(route('profile.update'), [
+            'full_name' => 'Valid Name',
+            'phone' => '',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect($user->fresh()->phone)->toBeNull();
+});
+
+test('profile_show_exposes_phone', function () {
+    $user = User::factory()->create(['phone' => '555-0100']);
+
+    $this->actingAs($user)
+        ->get(route('profile.show'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('profile/Show')
+            ->where('user.phone', '555-0100')
+            ->etc()
+        );
+});
+
 test('profile_update_rejects_oversized_avatar', function () {
     Storage::fake('local');
 
