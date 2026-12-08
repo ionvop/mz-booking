@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\BookingStatus;
+use App\Enums\Sport;
 use App\Models\Booking;
 use App\Models\PosSale;
 use App\Models\User;
@@ -40,10 +41,11 @@ test('dashboard_statistics_use_aggregates', function () {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('admin/Dashboard')
-            ->has('statistics', 4)
+            ->has('statistics', 5)
             ->where('statistics.total_bookings', 6)
             ->where('statistics.awaiting_confirmation', 2)
             ->where('statistics.confirmed_revenue', 1200)
+            ->where('statistics.potential_conflicts', 0)
             ->where('statistics.total_pos_sales', 750)
             ->etc()
         );
@@ -82,6 +84,48 @@ test('dashboard_shows_correct_booking_and_sales_totals', function () {
             ->where('statistics.total_pos_sales', 750)
             ->etc()
         );
+});
+
+test('dashboard_flags_bookings_with_potential_conflicts', function () {
+    $admin = User::factory()->admin()->create();
+    $date = now()->addDay()->toDateString();
+
+    $first = dashboardBooking([
+        'sport' => Sport::Badminton,
+        'booking_date' => $date,
+    ]);
+    $first->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $second = dashboardBooking([
+        'sport' => Sport::Badminton,
+        'booking_date' => $date,
+    ]);
+    $second->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $unrelated = dashboardBooking([
+        'sport' => Sport::Badminton,
+        'booking_date' => $date,
+    ]);
+    $unrelated->slots()->create(['court' => 'Court 02', 'time' => '10:00']);
+
+    $response = $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk();
+
+    $response->assertInertia(fn (AssertableInertia $page) => $page
+        ->component('admin/Dashboard')
+        ->where('statistics.potential_conflicts', 2)
+        ->has('bookings', 3)
+        ->etc()
+    );
+
+    $flags = collect($response->viewData('page')['props']['bookings'])
+        ->mapWithKeys(fn (array $booking): array => [$booking['id'] => $booking['potential_conflict']])
+        ->all();
+
+    expect($flags[$first->id])->toBeTrue()
+        ->and($flags[$second->id])->toBeTrue()
+        ->and($flags[$unrelated->id])->toBeFalse();
 });
 
 test('dashboard_hidden_from_members', function () {
