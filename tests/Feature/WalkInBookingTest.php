@@ -56,6 +56,23 @@ test('walk_in_booking_uses_current_rate', function () {
         ->and($booking->slots()->count())->toBe(1);
 });
 
+test('walk_in_booking_allows_slot_held_by_pending_booking', function () {
+    $staff = User::factory()->staff()->create();
+    $date = now()->addDay()->toDateString();
+
+    Booking::factory()->withoutAfterCreating()->create([
+        'sport' => Sport::Badminton,
+        'booking_date' => $date,
+        'status' => BookingStatus::Pending,
+    ])->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $this->actingAs($staff)
+        ->post(route('admin.bookings.walk-in'), walkInPayload($date))
+        ->assertRedirect();
+
+    expect(Booking::query()->where('status', BookingStatus::Confirmed)->count())->toBe(1);
+});
+
 test('walk_in_booking_rejects_conflict', function () {
     $staff = User::factory()->staff()->create();
     $date = now()->addDay()->toDateString();
