@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -68,6 +69,7 @@ Route::middleware(['auth', 'staff'])->group(function (): void {
 
 Route::middleware(['auth', 'admin'])->group(function (): void {
     Route::get('/admin', [ReservationController::class, 'index'])->name('admin.dashboard');
+    Route::get('/admin/audit-logs', [AuditLogController::class, 'index'])->name('admin.audit-logs.index');
     Route::patch('/admin/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
     Route::patch('/admin/users/{user}/role', [UserRoleController::class, 'update'])->name('admin.users.role');
 
