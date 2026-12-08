@@ -86,6 +86,12 @@ export default function ProfileCard({ user }: ProfileCardProps) {
                     </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 py-2">
+                    <dt className="text-sm text-muted">Phone</dt>
+                    <dd className="text-right text-sm font-semibold text-ink">
+                        {user.phone ?? 'Not provided'}
+                    </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2">
                     <dt className="text-sm text-muted">Member since</dt>
                     <dd className="text-sm font-semibold text-ink">
                         {getMemberSinceYear(user.created_at)}
