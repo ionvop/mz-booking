@@ -159,6 +159,24 @@ test('booking_creation_rejects_conflict_without_duplicate', function () {
         ->and(BookingSlot::query()->count())->toBe($slotCount);
 });
 
+test('booking_creation_allows_slot_held_by_pending_booking', function () {
+    Storage::fake('local');
+
+    $date = now()->addDay()->toDateString();
+    $slots = [['court' => 'Court 01', 'time' => '10:00']];
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('bookings.store'), bookingPayload($date, $slots))
+        ->assertRedirect(route('bookings.index'));
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('bookings.store'), bookingPayload($date, $slots))
+        ->assertRedirect(route('bookings.index'));
+
+    expect(Booking::query()->where('status', BookingStatus::Pending)->count())->toBe(2)
+        ->and(BookingSlot::query()->where('court', 'Court 01')->where('time', '10:00')->count())->toBe(2);
+});
+
 test('booking_creation_requires_valid_receipt', function () {
     Storage::fake('local');
 
@@ -363,7 +381,14 @@ test('booking_status_update_rechecks_availability_and_records_reason', function 
 
     $service = app(BookingService::class);
 
-    expect(fn () => $service->updateStatus($second, BookingStatus::Confirmed, null, $staff))
+    // Pending overlaps are allowed; only confirmed bookings block.
+    $service->updateStatus($second, BookingStatus::Confirmed, null, $staff);
+
+    expect($second->refresh()->status)->toBe(BookingStatus::Confirmed);
+
+    $first->update(['status' => BookingStatus::Pending]);
+
+    expect(fn () => $service->updateStatus($first, BookingStatus::Confirmed, null, $staff))
         ->toThrow(BookingConflictException::class);
 
     $service->updateStatus($first, BookingStatus::Blocked, 'Court maintenance', $staff);
@@ -377,4 +402,32 @@ test('booking_status_update_rechecks_availability_and_records_reason', function 
 
     expect($first->refresh()->status)->toBe(BookingStatus::Pending)
         ->and($first->block_reason)->toBeNull();
+});
+
+test('potential_conflict_booking_ids_includes_every_booking_in_an_overlap', function () {
+    $date = now()->addDay()->toDateString();
+
+    $first = Booking::factory()->withoutAfterCreating()->create([
+        'sport' => Sport::Badminton,
+        'booking_date' => $date,
+    ]);
+    $first->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $second = Booking::factory()->withoutAfterCreating()->create([
+        'sport' => Sport::Badminton,
+        'booking_date' => $date,
+    ]);
+    $second->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $unrelated = Booking::factory()->withoutAfterCreating()->create([
+        'sport' => Sport::Badminton,
+        'booking_date' => $date,
+    ]);
+    $unrelated->slots()->create(['court' => 'Court 02', 'time' => '10:00']);
+
+    $ids = app(BookingService::class)->potentialConflictBookingIds();
+
+    expect($ids)->toHaveKey($first->id)
+        ->and($ids)->toHaveKey($second->id)
+        ->and($ids)->not->toHaveKey($unrelated->id);
 });
