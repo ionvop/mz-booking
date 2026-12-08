@@ -3,13 +3,14 @@ import { useState } from 'react';
 
 import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
+import Pagination from '@/components/ui/Pagination';
 import { formatCurrency } from '@/lib/booking';
 import { index as posIndex } from '@/routes/pos';
 import { destroy as destroySale } from '@/routes/pos/sales';
-import type { PaymentMethod, PosSale } from '@/types';
+import type { Paginated, PaymentMethod, PosSale } from '@/types';
 
 type Props = {
-    sales: PosSale[];
+    sales: Paginated<PosSale>;
     salesTotal: number;
     date: string | null;
     isAdmin: boolean;
@@ -130,7 +131,7 @@ export default function SalesHistory({
                 </div>
             </div>
 
-            {sales.length === 0 ? (
+            {sales.data.length === 0 ? (
                 <EmptyState
                     className="mt-4"
                     title="No sales found"
@@ -160,7 +161,7 @@ export default function SalesHistory({
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-line">
-                            {sales.map((sale) => (
+                            {sales.data.map((sale) => (
                                 <tr key={sale.id} className="text-ink">
                                     <td className="px-3 py-2 whitespace-nowrap">
                                         {formatSaleTime(sale.created_at)}
@@ -207,6 +208,21 @@ export default function SalesHistory({
                     </table>
                 </div>
             )}
+
+            <Pagination
+                meta={sales}
+                urlForPage={(page) =>
+                    posIndex.url({
+                        query: {
+                            date: date || undefined,
+                            timezone:
+                                Intl.DateTimeFormat().resolvedOptions()
+                                    .timeZone,
+                            sales_page: page,
+                        },
+                    })
+                }
+            />
 
             <Modal
                 open={reversingSale !== null}
