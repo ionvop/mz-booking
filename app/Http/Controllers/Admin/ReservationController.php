@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -36,6 +37,8 @@ class ReservationController extends Controller
         'Blocked' => [BookingStatus::Pending],
         'Cancelled' => [BookingStatus::Pending],
     ];
+
+    private const PER_PAGE = 10;
 
     public function __construct(public BookingService $bookings) {}
 
@@ -60,8 +63,9 @@ class ReservationController extends Controller
         $bookings = $query
             ->orderByDesc('booking_date')
             ->orderByDesc('created_at')
-            ->get()
-            ->map(fn (Booking $booking): array => [
+            ->paginate(self::PER_PAGE, ['*'], 'bookings_page')
+            ->withQueryString()
+            ->through(fn (Booking $booking): array => [
                 'id' => $booking->id,
                 'customer' => $booking->user->full_name
                     ?? $booking->customer_name
@@ -83,8 +87,7 @@ class ReservationController extends Controller
                     ? route('bookings.receipt', $booking)
                     : null,
                 'update_url' => route('admin.bookings.update', $booking),
-            ])
-            ->all();
+            ]);
 
         /**
          * Reversal is implemented as a hard delete (Step 6.3), so every
@@ -132,16 +135,16 @@ class ReservationController extends Controller
             ? User::query()
                 ->select(['id', 'username', 'full_name', 'email', 'role'])
                 ->orderBy('username')
-                ->get()
-                ->map(fn (User $user): array => [
+                ->paginate(self::PER_PAGE, ['*'], 'users_page')
+                ->withQueryString()
+                ->through(fn (User $user): array => [
                     'id' => $user->id,
                     'username' => $user->username,
                     'full_name' => $user->full_name,
                     'email' => $user->email,
                     'role' => $user->role->value,
                 ])
-                ->all()
-            : [];
+            : new LengthAwarePaginator([], 0, self::PER_PAGE, 1, ['pageName' => 'users_page']);
 
         $component = $actor?->role === UserRole::Staff
             ? 'staff/Dashboard'
