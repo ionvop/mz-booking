@@ -7,11 +7,11 @@ import ProductGrid from '@/components/pos/ProductGrid';
 import ProductManagement from '@/components/pos/ProductManagement';
 import SalesHistory from '@/components/pos/SalesHistory';
 import { formatCurrency } from '@/lib/booking';
-import type { PaymentMethod, PosSale, Product } from '@/types';
+import type { Paginated, PaymentMethod, PosSale, Product } from '@/types';
 
 type Props = {
     products: Product[];
-    sales: PosSale[];
+    sales: Paginated<PosSale>;
     sales_total: number;
     date: string | null;
 };
