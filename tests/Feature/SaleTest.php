@@ -160,9 +160,9 @@ test('pos_index_shows_catalogue_and_recent_sales_to_staff', function () {
             ->component('pos/Index')
             ->where('products.0.name', 'Active product')
             ->where('products.0.active', true)
-            ->where('sales.0.id', $sale->id)
-            ->where('sales.0.total', 75)
-            ->has('sales.0.items', 1)
+            ->where('sales.data.0.id', $sale->id)
+            ->where('sales.data.0.total', 75)
+            ->has('sales.data.0.items', 1)
             ->etc()
         );
 });
