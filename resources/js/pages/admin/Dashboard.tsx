@@ -13,7 +13,7 @@ import StatCard from '@/components/ui/StatCard';
 import { formatCurrency } from '@/lib/booking';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { dashboard as staffDashboard } from '@/routes/staff';
-import type { Sport } from '@/types';
+import type { Paginated, Sport } from '@/types';
 
 type DashboardStatistics = {
     total_bookings: number;
@@ -24,8 +24,8 @@ type DashboardStatistics = {
 };
 
 export type DashboardProps = {
-    bookings: ReservationListItem[];
-    users: ManagedUser[];
+    bookings: Paginated<ReservationListItem>;
+    users: Paginated<ManagedUser>;
     status: string;
     statistics: DashboardStatistics;
     slot_times: string[];
@@ -141,6 +141,15 @@ export default function Dashboard({
                                       query: { status: value },
                                   })
                         }
+                        pageUrl={(page) =>
+                            isAdmin
+                                ? adminDashboard.url({
+                                      query: { status, bookings_page: page },
+                                  })
+                                : staffDashboard.url({
+                                      query: { status, bookings_page: page },
+                                  })
+                        }
                     />
                 </section>
 
@@ -167,7 +176,16 @@ export default function Dashboard({
                                 Record walk-in booking
                             </button>
                         </section>
-                        {isAdmin && <UserRoleManagement users={users} />}
+                        {isAdmin && (
+                            <UserRoleManagement
+                                users={users}
+                                pageUrl={(page) =>
+                                    adminDashboard.url({
+                                        query: { users_page: page },
+                                    })
+                                }
+                            />
+                        )}
                     </div>
                     {isAdmin && (
                         <div className="min-w-0">
