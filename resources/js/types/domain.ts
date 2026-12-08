@@ -8,6 +8,41 @@ export type PaymentMethod = 'Cash' | 'GCash' | 'Card';
 
 export type AvailabilityState = 'Available' | 'Pending' | 'Booked' | 'Closed';
 
+export type AuditAction =
+    | 'BookingRescheduled'
+    | 'BookingStatusChanged'
+    | 'BookingWalkInCreated'
+    | 'BookingCancelled'
+    | 'ProductCreated'
+    | 'ProductUpdated'
+    | 'ProductDeleted'
+    | 'ProductToggled'
+    | 'SettingsUpdated'
+    | 'UserRoleChanged'
+    | 'SaleRecorded'
+    | 'SaleReversed';
+
+export type AuditLog = {
+    id: number;
+    action: AuditAction;
+    action_label: string;
+    actor: {
+        id: number;
+        username: string;
+        full_name: string | null;
+        role: Role;
+    } | null;
+    actor_name: string | null;
+    subject_type: string | null;
+    subject_id: number | null;
+    before: Record<string, unknown> | null;
+    after: Record<string, unknown> | null;
+    reason: string | null;
+    ip_address: string | null;
+    user_agent: string | null;
+    created_at: string | null;
+};
+
 export type AvailabilityCell = {
     court: string;
     time: string;
