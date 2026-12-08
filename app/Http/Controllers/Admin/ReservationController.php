@@ -178,6 +178,7 @@ class ReservationController extends Controller
                 $request->string('date')->toString(),
                 $request->string('court')->toString(),
                 $request->string('time')->toString(),
+                $user,
             );
         } catch (BookingConflictException $exception) {
             throw ValidationException::withMessages([
