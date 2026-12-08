@@ -55,6 +55,8 @@ class ReservationController extends Controller
             $query->where('status', $status->value);
         }
 
+        $conflictBookingIds = $this->bookings->potentialConflictBookingIds();
+
         $bookings = $query
             ->orderByDesc('booking_date')
             ->orderByDesc('created_at')
@@ -73,6 +75,7 @@ class ReservationController extends Controller
                 ])->all(),
                 'amount' => (float) $booking->amount,
                 'status' => $booking->status->value,
+                'potential_conflict' => isset($conflictBookingIds[$booking->id]),
                 'block_reason' => $booking->block_reason,
                 'receipt_name' => $booking->receipt_name,
                 'receipt_url' => $booking->receipt_path
@@ -95,6 +98,7 @@ class ReservationController extends Controller
             'confirmed_revenue' => (float) Booking::query()
                 ->where('status', BookingStatus::Confirmed->value)
                 ->sum('amount'),
+            'potential_conflicts' => count($conflictBookingIds),
             'total_pos_sales' => (float) PosSale::query()->sum('total'),
         ];
 
