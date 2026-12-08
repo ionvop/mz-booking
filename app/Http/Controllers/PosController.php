@@ -18,6 +18,8 @@ use Inertia\Response;
 
 class PosController extends Controller
 {
+    private const PER_PAGE = 10;
+
     public function __construct(public PosService $sales) {}
 
     /**
@@ -68,8 +70,9 @@ class PosController extends Controller
         $salesTotal = (float) (clone $salesQuery)->sum('total');
 
         $sales = $salesQuery
-            ->get()
-            ->map(fn (PosSale $sale): array => [
+            ->paginate(self::PER_PAGE, ['*'], 'sales_page')
+            ->withQueryString()
+            ->through(fn (PosSale $sale): array => [
                 'id' => $sale->id,
                 'customer_name' => $sale->customer_name,
                 'payment_method' => $sale->payment_method->value,
@@ -82,8 +85,7 @@ class PosController extends Controller
                     'unit_price' => (float) $item->unit_price,
                     'quantity' => $item->quantity,
                 ])->all(),
-            ])
-            ->all();
+            ]);
 
         return Inertia::render('pos/Index', [
             'products' => $products,
