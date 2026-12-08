@@ -56,6 +56,33 @@ test('staff_can_reschedule_booking_date_and_slots', function () {
         ->and($booking->slots->pluck('time')->all())->toBe(['14:00', '15:00']);
 });
 
+test('reschedule_allows_slot_held_by_pending_booking', function () {
+    $staff = User::factory()->staff()->create();
+    $date = now()->addDay()->toDateString();
+
+    $booking = Booking::factory()->withoutAfterCreating()->create([
+        'sport' => Sport::Badminton,
+        'booking_date' => $date,
+        'status' => BookingStatus::Pending,
+    ]);
+    $booking->slots()->create(['court' => 'Court 02', 'time' => '11:00']);
+
+    Booking::factory()->withoutAfterCreating()->create([
+        'sport' => Sport::Badminton,
+        'booking_date' => $date,
+        'status' => BookingStatus::Pending,
+    ])->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $this->actingAs($staff)
+        ->patch(route('admin.bookings.reschedule', $booking), [
+            'booking_date' => $date,
+            'slots' => [['court' => 'Court 01', 'time' => '10:00']],
+        ])
+        ->assertRedirect();
+
+    expect($booking->refresh()->slots()->first()->court)->toBe('Court 01');
+});
+
 test('reschedule_rejects_conflict_without_changing_booking', function () {
     $staff = User::factory()->staff()->create();
     $date = now()->addDay()->toDateString();
@@ -63,7 +90,7 @@ test('reschedule_rejects_conflict_without_changing_booking', function () {
     $booking = rescheduleBooking(['booking_date' => $date]);
     $booking->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
 
-    $other = rescheduleBooking(['booking_date' => $date]);
+    $other = rescheduleBooking(['booking_date' => $date, 'status' => BookingStatus::Confirmed]);
     $other->slots()->create(['court' => 'Court 02', 'time' => '14:00']);
 
     $this->actingAs($staff)
@@ -222,7 +249,7 @@ test('availability_excludes_booking_for_staff', function () {
     $staff = User::factory()->staff()->create();
     $date = now()->addDay()->toDateString();
 
-    $booking = rescheduleBooking(['booking_date' => $date]);
+    $booking = rescheduleBooking(['booking_date' => $date, 'status' => BookingStatus::Confirmed]);
     $booking->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
 
     $this->actingAs($staff)
