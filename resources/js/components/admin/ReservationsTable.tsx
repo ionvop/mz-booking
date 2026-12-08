@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 
+import RescheduleBookingDialog from '@/components/admin/RescheduleBookingDialog';
 import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
 import ReceiptViewer from '@/components/ui/ReceiptViewer';
@@ -27,6 +28,7 @@ type Props = {
     bookings: ReservationListItem[];
     status: string;
     statusUrl: (value: string) => string;
+    rates: Record<Sport, number>;
 };
 
 type StatusAction = {
@@ -71,10 +73,13 @@ export default function ReservationsTable({
     bookings,
     status,
     statusUrl,
+    rates,
 }: Props) {
     const [receiptBooking, setReceiptBooking] =
         useState<ReservationListItem | null>(null);
     const [blockBooking, setBlockBooking] =
+        useState<ReservationListItem | null>(null);
+    const [rescheduleBooking, setRescheduleBooking] =
         useState<ReservationListItem | null>(null);
     const [reason, setReason] = useState('');
     const [processing, setProcessing] = useState(false);
@@ -219,6 +224,21 @@ export default function ReservationsTable({
                                         )}
                                     </div>
                                     <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                                        {(booking.status === 'Pending' ||
+                                            booking.status === 'Confirmed') && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setError(null);
+                                                    setRescheduleBooking(
+                                                        booking,
+                                                    );
+                                                }}
+                                                className="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-primary hover:bg-tint-1"
+                                            >
+                                                Reschedule
+                                            </button>
+                                        )}
                                         {booking.receipt_url && (
                                             <button
                                                 type="button"
@@ -314,6 +334,26 @@ export default function ReservationsTable({
                     >
                         {error}
                     </p>
+                )}
+            </Modal>
+
+            <Modal
+                open={rescheduleBooking !== null}
+                onClose={() => setRescheduleBooking(null)}
+                title="Reschedule booking"
+                description="Choose a new date and court times for this reservation."
+                className="max-w-[900px]"
+            >
+                {rescheduleBooking !== null && (
+                    <RescheduleBookingDialog
+                        booking={rescheduleBooking}
+                        rates={rates}
+                        onClose={() => setRescheduleBooking(null)}
+                        onSuccess={() => {
+                            setRescheduleBooking(null);
+                            router.reload({ only: ['bookings'] });
+                        }}
+                    />
                 )}
             </Modal>
 
