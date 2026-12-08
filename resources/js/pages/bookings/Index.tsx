@@ -6,11 +6,17 @@ import BookingRow from '@/components/booking/BookingRow';
 import type { BookingListItem } from '@/components/booking/BookingRow';
 import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
+import Pagination from '@/components/ui/Pagination';
 import ReceiptViewer from '@/components/ui/ReceiptViewer';
-import { create as bookingsCreate, cancel } from '@/routes/bookings';
+import {
+    create as bookingsCreate,
+    cancel,
+    index as bookingsIndex,
+} from '@/routes/bookings';
+import type { Paginated } from '@/types';
 
 type Props = {
-    bookings: BookingListItem[];
+    bookings: Paginated<BookingListItem>;
 };
 
 export default function Index({ bookings }: Props) {
@@ -66,7 +72,7 @@ export default function Index({ bookings }: Props) {
                     </p>
                 </div>
 
-                {bookings.length === 0 ? (
+                {bookings.data.length === 0 ? (
                     <EmptyState
                         title="No bookings yet"
                         description="Book a court to see your reservations here."
@@ -88,7 +94,7 @@ export default function Index({ bookings }: Props) {
                             <span>Amount</span>
                             <span className="md:text-right">Details</span>
                         </div>
-                        {bookings.map((booking) => (
+                        {bookings.data.map((booking) => (
                             <BookingRow
                                 key={booking.id}
                                 booking={booking}
@@ -101,6 +107,13 @@ export default function Index({ bookings }: Props) {
                         ))}
                     </div>
                 )}
+
+                <Pagination
+                    meta={bookings}
+                    urlForPage={(page) =>
+                        bookingsIndex.url({ query: { bookings_page: page } })
+                    }
+                />
             </div>
 
             <Modal
