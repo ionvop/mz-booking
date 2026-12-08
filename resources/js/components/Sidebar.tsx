@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { destroy as logout } from '@/actions/App/Http/Controllers/Auth/AuthenticatedSessionController';
 import { dashboard as adminDashboard } from '@/routes/admin';
+import { index as auditIndex } from '@/routes/admin/audit-logs';
 import {
     create as bookingsCreate,
     index as bookingsIndex,
@@ -18,6 +19,7 @@ type IconName =
     | 'calendar'
     | 'list'
     | 'dashboard'
+    | 'audit'
     | 'pos'
     | 'profile'
     | 'logout';
@@ -43,6 +45,12 @@ const icons: Record<IconName, ReactNode> = {
             <rect x="14" y="3" width="7" height="7" rx="1" />
             <rect x="3" y="14" width="7" height="7" rx="1" />
             <rect x="14" y="14" width="7" height="7" rx="1" />
+        </>
+    ),
+    audit: (
+        <>
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+            <path d="M14 3v5h5M9 13h6M9 17h4" />
         </>
     ),
     pos: (
@@ -207,13 +215,22 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                     />
                 )}
                 {role === 'admin' && (
-                    <NavLink
-                        label="Admin Dashboard"
-                        icon="dashboard"
-                        href={adminDashboard.url()}
-                        active={component === 'admin/Dashboard'}
-                        onNavigate={onNavigate}
-                    />
+                    <>
+                        <NavLink
+                            label="Admin Dashboard"
+                            icon="dashboard"
+                            href={adminDashboard.url()}
+                            active={component === 'admin/Dashboard'}
+                            onNavigate={onNavigate}
+                        />
+                        <NavLink
+                            label="Audit log"
+                            icon="audit"
+                            href={auditIndex.url()}
+                            active={component === 'admin/AuditLog/Index'}
+                            onNavigate={onNavigate}
+                        />
+                    </>
                 )}
                 {isStaff && (
                     <NavLink
