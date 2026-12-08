@@ -5,6 +5,7 @@ namespace App\Enums;
 enum AvailabilityState: string
 {
     case Available = 'Available';
+    case Pending = 'Pending';
     case Booked = 'Booked';
     case Closed = 'Closed';
 
