@@ -35,9 +35,7 @@ class AvailabilityService
             foreach (BookingSlotTime::times() as $time) {
                 $state = in_array($court, $closedCourts, true)
                     ? AvailabilityState::Closed
-                    : (isset($occupiedCells[$court.'|'.$time])
-                        ? AvailabilityState::Booked
-                        : AvailabilityState::Available);
+                    : ($occupiedCells[$court.'|'.$time] ?? AvailabilityState::Available);
 
                 $cells[] = [
                     'court' => $court,
@@ -54,7 +52,10 @@ class AvailabilityService
     /**
      * Fetch the occupied court/time pairs in one joined query (BR-04, NFR §7.2).
      *
-     * @return array<string, true>
+     * A confirmed booking takes precedence over a pending one on the same
+     * cell, so the grid never offers a slot that is already hard-booked.
+     *
+     * @return array<string, AvailabilityState>
      */
     private function occupiedCells(Sport $sport, CarbonImmutable $date, ?int $excludeBookingId = null): array
     {
@@ -62,21 +63,31 @@ class AvailabilityService
             ->join('bookings', 'bookings.id', '=', 'booking_slots.booking_id')
             ->where('bookings.sport', $sport->value)
             ->whereDate('bookings.booking_date', $date->toDateString())
-            ->whereIn('bookings.status', [BookingStatus::Pending->value, BookingStatus::Confirmed->value]);
+            ->whereIn('bookings.status', array_map(
+                fn (BookingStatus $status): string => $status->value,
+                BookingStatus::activeStatuses(),
+            ));
 
         if ($excludeBookingId !== null) {
             $query->where('bookings.id', '!=', $excludeBookingId);
         }
 
         $rows = $query
-            ->select(['booking_slots.court', 'booking_slots.time'])
+            ->select(['booking_slots.court', 'booking_slots.time', 'bookings.status'])
             ->distinct()
             ->get();
 
         $occupiedCells = [];
 
         foreach ($rows as $row) {
-            $occupiedCells[(string) $row->court.'|'.(string) $row->time] = true;
+            $key = (string) $row->court.'|'.(string) $row->time;
+            $state = $row->status === BookingStatus::Confirmed->value
+                ? AvailabilityState::Booked
+                : AvailabilityState::Pending;
+
+            if ($state === AvailabilityState::Booked || ! isset($occupiedCells[$key])) {
+                $occupiedCells[$key] = $state;
+            }
         }
 
         return $occupiedCells;
