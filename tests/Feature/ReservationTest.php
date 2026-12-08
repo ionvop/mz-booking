@@ -55,6 +55,22 @@ test('staff_can_block_pending_booking_with_reason', function () {
         );
 });
 
+test('reservations_expose_customer_phone', function () {
+    $staff = User::factory()->staff()->create();
+    $member = User::factory()->create(['phone' => '555-0199']);
+    $booking = reservationBooking([], $member);
+    $booking->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $this->actingAs($staff)
+        ->get(route('staff.dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('staff/Dashboard')
+            ->where('bookings.0.customer_phone', '555-0199')
+            ->etc()
+        );
+});
+
 test('staff_can_reset_booking_to_pending', function () {
     $staff = User::factory()->staff()->create();
     $booking = reservationBooking([
