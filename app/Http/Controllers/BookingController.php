@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BookingStatus;
+use App\Enums\Sport;
 use App\Exceptions\BookingConflictException;
 use App\Http\Requests\Booking\CancelBookingRequest;
 use App\Http\Requests\Booking\StoreBookingRequest;
 use App\Models\Booking;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +30,17 @@ class BookingController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('bookings/Create');
+        /** @var array<string, float> $rates */
+        $rates = [];
+
+        foreach (Sport::cases() as $sport) {
+            $storedRate = Setting::get($sport->rateSettingKey(), $sport->defaultRate());
+            $rates[$sport->value] = is_numeric($storedRate)
+                ? (float) $storedRate
+                : (float) $sport->defaultRate();
+        }
+
+        return Inertia::render('bookings/Create', ['rates' => $rates]);
     }
 
     /**
