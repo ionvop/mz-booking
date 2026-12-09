@@ -14,6 +14,23 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 
+test('booking_create_page_receives_configured_rates', function () {
+    $user = User::factory()->create();
+
+    Setting::set(Sport::Badminton->rateSettingKey(), 250);
+    Setting::set(Sport::Pickleball->rateSettingKey(), 300);
+
+    $this->actingAs($user)
+        ->get(route('bookings.create'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('bookings/Create')
+            ->where('rates.Badminton', 250)
+            ->where('rates.Pickleball', 300)
+            ->etc()
+        );
+});
+
 test('booking_factory_creates_slots', function () {
     $booking = Booking::factory()->create();
 
