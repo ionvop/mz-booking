@@ -27,6 +27,28 @@ function settingsPayload(array $rates = [], array $closedCourts = []): array
     ];
 }
 
+test('admin_can_update_settings_with_capitalized_sport_keys', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->patch(route('admin.settings.update'), [
+            'rates' => [
+                'Badminton' => 250,
+                'Pickleball' => 300,
+            ],
+            'closed_courts' => [
+                'Badminton' => ['Court 02'],
+                'Pickleball' => [],
+            ],
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect(Setting::get(Sport::Badminton->rateSettingKey()))->toBe(250)
+        ->and(Setting::get(Sport::Pickleball->rateSettingKey()))->toBe(300)
+        ->and(Setting::get(Sport::Badminton->closedCourtsSettingKey(), []))->toBe(['Court 02']);
+});
+
 test('admin_can_update_rates', function () {
     $admin = User::factory()->admin()->create();
 
