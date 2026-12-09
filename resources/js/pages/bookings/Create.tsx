@@ -28,8 +28,7 @@ export default function Create({ rates: initialRates }: CreateProps) {
     const [date, setDate] = useState('');
     const [selectedSlots, setSelectedSlots] = useState<Slot[]>([]);
     const [cells, setCells] = useState<AvailabilityCell[]>([]);
-    const [rates, setRates] =
-        useState<Record<Sport, number>>(initialRates);
+    const [rates, setRates] = useState<Record<Sport, number>>(initialRates);
     const [availabilityError, setAvailabilityError] = useState<string | null>(
         null,
     );
