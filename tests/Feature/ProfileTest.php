@@ -50,6 +50,41 @@ test('profile_update_stores_phone', function () {
     expect($user->fresh()->phone)->toBe('+1 (555) 123-4567');
 });
 
+test('profile_update_stores_email', function () {
+    $user = User::factory()->create(['email' => null]);
+
+    $this->actingAs($user)
+        ->put(route('profile.update'), [
+            'full_name' => 'Valid Name',
+            'email' => 'new@example.com',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect($user->fresh()->email)->toBe('new@example.com');
+});
+
+test('profile_update_accepts_method_spoofed_avatar_upload', function () {
+    Storage::fake('local');
+
+    $user = User::factory()->create(['avatar_path' => null]);
+
+    $this->actingAs($user)
+        ->post(route('profile.update'), [
+            '_method' => 'PUT',
+            'full_name' => 'Valid Name',
+            'avatar' => UploadedFile::fake()->image('avatar.jpg'),
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $path = $user->fresh()->avatar_path;
+
+    expect($path)->not->toBeNull()
+        ->and(str_starts_with((string) $path, 'avatars/'))->toBeTrue()
+        ->and(Storage::disk('local')->exists((string) $path))->toBeTrue();
+});
+
 test('profile_update_rejects_phone_longer_than_twenty_characters', function () {
     $user = User::factory()->create(['phone' => 'Original Phone']);
 
