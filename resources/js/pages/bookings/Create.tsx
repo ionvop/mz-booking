@@ -16,7 +16,11 @@ type AvailabilityResponse = {
     cells: AvailabilityCell[];
 };
 
-export default function Create() {
+type CreateProps = {
+    rates: Record<Sport, number>;
+};
+
+export default function Create({ rates: initialRates }: CreateProps) {
     setLayoutProps({ title: 'Book a Court' });
 
     const [step, setStep] = useState(1);
@@ -24,10 +28,8 @@ export default function Create() {
     const [date, setDate] = useState('');
     const [selectedSlots, setSelectedSlots] = useState<Slot[]>([]);
     const [cells, setCells] = useState<AvailabilityCell[]>([]);
-    const [rates, setRates] = useState<Record<Sport, number>>({
-        Badminton: 170,
-        Pickleball: 180,
-    });
+    const [rates, setRates] =
+        useState<Record<Sport, number>>(initialRates);
     const [availabilityError, setAvailabilityError] = useState<string | null>(
         null,
     );
