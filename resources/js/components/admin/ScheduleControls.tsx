@@ -17,6 +17,11 @@ type ScheduleControlsProps = {
     closedCourts: Record<Sport, string[]>;
 };
 
+type SettingsForm = {
+    rates: Record<Lowercase<Sport>, number>;
+    closed_courts: Record<Lowercase<Sport>, string[]>;
+};
+
 const inputClass =
     'mt-1 w-full rounded-md border border-line bg-card px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20';
 
@@ -25,11 +30,14 @@ export default function ScheduleControls({
     rates,
     closedCourts,
 }: ScheduleControlsProps) {
-    const form = useForm({
-        rates: { ...rates },
+    const form = useForm<SettingsForm>({
+        rates: {
+            badminton: rates.Badminton ?? 0,
+            pickleball: rates.Pickleball ?? 0,
+        },
         closed_courts: {
-            Badminton: [...(closedCourts.Badminton ?? [])],
-            Pickleball: [...(closedCourts.Pickleball ?? [])],
+            badminton: [...(closedCourts.Badminton ?? [])],
+            pickleball: [...(closedCourts.Pickleball ?? [])],
         },
     });
 
@@ -42,21 +50,24 @@ export default function ScheduleControls({
     }
 
     function setRate(sport: Sport, value: string): void {
+        const key = sport.toLowerCase() as Lowercase<Sport>;
+
         form.setData('rates', {
             ...form.data.rates,
-            [sport]: value === '' ? 0 : Number(value),
+            [key]: value === '' ? 0 : Number(value),
         });
     }
 
     function toggleCourt(sport: Sport, court: string, isOpen: boolean): void {
-        const current = form.data.closed_courts[sport] ?? [];
+        const key = sport.toLowerCase() as Lowercase<Sport>;
+        const current = form.data.closed_courts[key] ?? [];
         const next = isOpen
             ? current.filter((entry) => entry !== court)
             : [...current, court];
 
         form.setData('closed_courts', {
             ...form.data.closed_courts,
-            [sport]: next,
+            [key]: next,
         });
     }
 
@@ -80,7 +91,7 @@ export default function ScheduleControls({
                     string,
                     string | undefined
                 >;
-                const key = sport.value.toLowerCase();
+                const key = sport.value.toLowerCase() as Lowercase<Sport>;
                 const rateError = errors[`rates.${key}`];
                 const courtsError = errors[`closed_courts.${key}`];
 
@@ -109,9 +120,7 @@ export default function ScheduleControls({
                                         type="number"
                                         min="0"
                                         step="1"
-                                        value={
-                                            form.data.rates[sport.value] ?? 0
-                                        }
+                                        value={form.data.rates[key] ?? 0}
                                         onChange={(event) =>
                                             setRate(
                                                 sport.value,
@@ -150,7 +159,7 @@ export default function ScheduleControls({
                             </p>
                             {sport.courts.map((court) => {
                                 const isClosed = (
-                                    form.data.closed_courts[sport.value] ?? []
+                                    form.data.closed_courts[key] ?? []
                                 ).includes(court);
 
                                 return (
