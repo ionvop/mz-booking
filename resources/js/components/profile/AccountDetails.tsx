@@ -18,12 +18,22 @@ export default function AccountDetails({ user }: AccountDetailsProps) {
         email: user.email ?? '',
         phone: user.phone ?? '',
         avatar: null as File | null,
+        _method: 'PUT',
     });
 
     function submit(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
+
+        if (form.data.avatar) {
+            form.post(update.url(), {
+                forceFormData: true,
+                preserveScroll: true,
+            });
+
+            return;
+        }
+
         form.put(update.url(), {
-            forceFormData: true,
             preserveScroll: true,
         });
     }
