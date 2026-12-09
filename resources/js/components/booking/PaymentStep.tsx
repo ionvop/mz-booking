@@ -7,8 +7,7 @@ import { Icon } from '@/components/ui/icons';
 import { formatCurrency, formatTime } from '@/lib/booking';
 import type { Slot, Sport } from '@/types';
 
-// Public payee details from the reference configuration. SRS Q2 flags that the
-// QR image depicts InstaPay — confirm these details before launch.
+// Public payee details for GCash payments.
 const PAYEE_NAME = 'Sheryl Zaldivar';
 const PAYEE_NUMBER = '09682006775';
 const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
@@ -181,8 +180,8 @@ export default function PaymentStep({
                             />
                         </div>
                         <p className="text-xs text-muted">
-                            Confirm the payee details before sending. The QR
-                            image may depict InstaPay.
+                            InstaPay is the fund transfer service used for GCash
+                            payments.
                         </p>
                     </div>
                 </section>
