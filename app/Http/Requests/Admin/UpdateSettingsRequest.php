@@ -20,6 +20,47 @@ class UpdateSettingsRequest extends FormRequest
     }
 
     /**
+     * Normalize capitalized sport keys to the lowercase keys used by settings.
+     */
+    protected function prepareForValidation(): void
+    {
+        $rates = $this->input('rates');
+        $closedCourts = $this->input('closed_courts');
+
+        if (! is_array($rates)) {
+            $rates = [];
+        }
+
+        if (! is_array($closedCourts)) {
+            $closedCourts = [];
+        }
+
+        $normalizedRates = [];
+        $normalizedClosedCourts = [];
+
+        foreach (Sport::cases() as $sport) {
+            $key = strtolower($sport->value);
+
+            if (array_key_exists($key, $rates)) {
+                $normalizedRates[$key] = $rates[$key];
+            } elseif (array_key_exists($sport->value, $rates)) {
+                $normalizedRates[$key] = $rates[$sport->value];
+            }
+
+            if (array_key_exists($key, $closedCourts)) {
+                $normalizedClosedCourts[$key] = $closedCourts[$key];
+            } elseif (array_key_exists($sport->value, $closedCourts)) {
+                $normalizedClosedCourts[$key] = $closedCourts[$sport->value];
+            }
+        }
+
+        $this->merge([
+            'rates' => $normalizedRates,
+            'closed_courts' => $normalizedClosedCourts,
+        ]);
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
