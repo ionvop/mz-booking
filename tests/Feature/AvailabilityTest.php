@@ -124,24 +124,69 @@ test('availability_marks_confirmed_shared_court_as_booked_across_sports', functi
     expect($state)->toBe('Booked');
 });
 
-test('availability_keeps_pending_shared_court_sport_specific', function () {
+test('availability_marks_pending_shared_court_as_pending_across_sports', function () {
     $date = '2026-12-20';
 
     $pending = bookingWithoutSlots(Sport::Pickleball, $date, 'Pending');
     $pending->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
 
-    $badmintonCells = availabilityGrid(Sport::Badminton, $date);
-    $pickleballCells = availabilityGrid(Sport::Pickleball, $date);
-
-    $stateFor = function (array $cells): string {
+    $stateFor = function (Sport $sport) use ($date): string {
         return array_values(array_filter(
-            $cells,
+            availabilityGrid($sport, $date),
             fn (array $cell): bool => $cell['court'] === 'Court 01' && $cell['time'] === '10:00'
         ))[0]['state'];
     };
 
-    expect($stateFor($badmintonCells))->toBe('Available')
-        ->and($stateFor($pickleballCells))->toBe('Pending');
+    expect($stateFor(Sport::Badminton))->toBe('Pending')
+        ->and($stateFor(Sport::Pickleball))->toBe('Pending');
+});
+
+test('availability_marks_pending_badminton_court_as_pending_in_pickleball_grid', function () {
+    $date = '2026-12-20';
+
+    $pending = bookingWithoutSlots(Sport::Badminton, $date, 'Pending');
+    $pending->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $cells = availabilityGrid(Sport::Pickleball, $date);
+
+    $state = array_values(array_filter(
+        $cells,
+        fn (array $cell): bool => $cell['court'] === 'Court 01' && $cell['time'] === '10:00'
+    ))[0]['state'];
+
+    expect($state)->toBe('Pending');
+});
+
+test('availability_confirmed_cross_sport_booking_takes_precedence_over_pending', function () {
+    $date = '2026-12-20';
+
+    $pending = bookingWithoutSlots(Sport::Pickleball, $date, 'Pending');
+    $pending->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $confirmed = bookingWithoutSlots(Sport::Badminton, $date, 'Confirmed');
+    $confirmed->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $stateFor = function (Sport $sport) use ($date): string {
+        return array_values(array_filter(
+            availabilityGrid($sport, $date),
+            fn (array $cell): bool => $cell['court'] === 'Court 01' && $cell['time'] === '10:00'
+        ))[0]['state'];
+    };
+
+    expect($stateFor(Sport::Badminton))->toBe('Booked')
+        ->and($stateFor(Sport::Pickleball))->toBe('Booked');
+});
+
+test('availability_does_not_add_unsupported_courts_to_pickleball_grid', function () {
+    $date = '2026-12-20';
+
+    $pending = bookingWithoutSlots(Sport::Badminton, $date, 'Pending');
+    $pending->slots()->create(['court' => 'Court 03', 'time' => '10:00']);
+
+    $cells = availabilityGrid(Sport::Pickleball, $date);
+
+    expect($cells)->toHaveCount(32)
+        ->and(array_values(array_unique(array_column($cells, 'court'))))->toBe(['Court 01', 'Court 02']);
 });
 
 test('availability_ignores_blocked_and_cancelled', function () {
