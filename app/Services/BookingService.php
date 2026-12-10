@@ -171,7 +171,7 @@ class BookingService
     }
 
     /**
-     * Change a booking's status, re-checking availability for active statuses.
+     * Change a booking's status, re-checking availability for blocking statuses.
      */
     public function updateStatus(Booking $booking, BookingStatus $status, ?string $reason, ?User $user = null): Booking
     {
@@ -182,6 +182,8 @@ class BookingService
         return DB::transaction(function () use ($booking, $status, $reason, $user): Booking {
             /** @var Booking $locked */
             $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
+
+            $this->assertTransitionAllowed($locked->status, $status);
 
             if ($status === BookingStatus::Confirmed) {
                 $slots = $locked->slots()
@@ -276,6 +278,28 @@ class BookingService
 
             return $booking;
         });
+    }
+
+    /**
+     * Reject status changes that are not allowed by BR-11.
+     */
+    private function assertTransitionAllowed(BookingStatus $from, BookingStatus $to): void
+    {
+        $allowed = match ($from) {
+            BookingStatus::Pending => [
+                BookingStatus::Confirmed,
+                BookingStatus::Blocked,
+                BookingStatus::Cancelled,
+            ],
+            BookingStatus::Confirmed => [BookingStatus::Pending, BookingStatus::Cancelled],
+            BookingStatus::Blocked, BookingStatus::Cancelled => [BookingStatus::Pending],
+        };
+
+        if (! in_array($to, $allowed, true)) {
+            throw ValidationException::withMessages([
+                'status' => 'This status change is not allowed.',
+            ]);
+        }
     }
 
     /**
