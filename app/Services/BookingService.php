@@ -363,7 +363,6 @@ class BookingService
     {
         $query = DB::table('booking_slots')
             ->join('bookings', 'bookings.id', '=', 'booking_slots.booking_id')
-            ->where('bookings.sport', $sport->value)
             ->whereDate('bookings.booking_date', $bookingDate)
             ->whereIn('bookings.status', array_map(
                 fn (BookingStatus $status): string => $status->value,
@@ -375,11 +374,15 @@ class BookingService
             $query->where('bookings.id', '!=', $excludeBookingId);
         }
 
-        $query->where(function ($query) use ($slots): void {
+        $query->where(function ($query) use ($sport, $slots): void {
             foreach ($slots as $slot) {
-                $query->orWhere(function ($query) use ($slot): void {
+                $query->orWhere(function ($query) use ($sport, $slot): void {
                     $query->where('booking_slots.court', $slot['court'])
                         ->where('booking_slots.time', $slot['time']);
+
+                    if (! $this->isSharedPhysicalCourt($slot['court'])) {
+                        $query->where('bookings.sport', $sport->value);
+                    }
                 });
             }
         });
@@ -387,6 +390,18 @@ class BookingService
         if ($query->exists()) {
             throw new BookingConflictException('One or more selected slots are no longer available. Please choose different slots.');
         }
+    }
+
+    /**
+     * Identify the four physical courts shared across sports.
+     *
+     * This is a temporary band-aid until the full physical-court model is
+     * approved. Courts 03 and 04 are Badminton-only today, but are included
+     * here so the rule matches the stated four-court venue.
+     */
+    private function isSharedPhysicalCourt(string $court): bool
+    {
+        return in_array($court, ['Court 01', 'Court 02', 'Court 03', 'Court 04'], true);
     }
 
     /**
