@@ -52,8 +52,9 @@ class AvailabilityService
     /**
      * Fetch the occupied court/time pairs in one joined query (BR-04, NFR §7.2).
      *
-     * A confirmed booking takes precedence over a pending one on the same
-     * cell, so the grid never offers a slot that is already hard-booked.
+     * Pending and confirmed bookings on shared courts are visible across
+     * sports. A confirmed booking still takes precedence on the same cell,
+     * so the grid never offers a slot that is already hard-booked.
      *
      * @return array<string, AvailabilityState>
      */
@@ -69,8 +70,10 @@ class AvailabilityService
             ->where(function ($query) use ($sport): void {
                 $query->where('bookings.sport', $sport->value)
                     ->orWhere(function ($query): void {
-                        $query->where('bookings.status', BookingStatus::Confirmed->value)
-                            ->whereIn('booking_slots.court', ['Court 01', 'Court 02', 'Court 03', 'Court 04']);
+                        // Shared physical courts are visible across sports for
+                        // both pending and confirmed bookings. The outer status
+                        // filter still limits rows to active bookings.
+                        $query->whereIn('booking_slots.court', ['Court 01', 'Court 02', 'Court 03', 'Court 04']);
                     });
             });
 
