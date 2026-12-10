@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
 test('registration_requires_username_and_confirmed_password', function () {
     $this->post(route('register.store'), [])
@@ -69,6 +70,39 @@ test('login_returns_generic_error_for_invalid_credentials', function () {
         ->and($wrongPasswordResponse->headers->get('Location'))->not->toBeNull();
 
     $this->assertGuest();
+});
+
+test('login_locks_out_after_five_failed_attempts_and_clears_on_success', function () {
+    $user = User::factory()->create(['username' => 'alice']);
+    $throttleKey = 'alice|127.0.0.1';
+
+    for ($attempt = 0; $attempt < 5; $attempt++) {
+        $this->post(route('login.store'), [
+            'username' => 'alice',
+            'password' => 'wrongpassword',
+        ])->assertSessionHasErrors('username');
+    }
+
+    expect(RateLimiter::attempts($throttleKey))->toBe(5);
+
+    $this->post(route('login.store'), [
+        'username' => 'alice',
+        'password' => 'wrongpassword',
+    ])->assertSessionHasErrors('username');
+
+    expect(session('errors')->first('username'))
+        ->toStartWith('Too many login attempts. Please try again in ');
+
+    RateLimiter::clear($throttleKey);
+
+    $this->post(route('login.store'), [
+        'username' => 'alice',
+        'password' => 'password',
+    ])->assertRedirect(route('bookings.create'));
+
+    $this->assertAuthenticatedAs($user);
+
+    expect(RateLimiter::attempts($throttleKey))->toBe(0);
 });
 
 test('login_restores_session', function () {
