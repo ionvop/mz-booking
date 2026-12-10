@@ -108,13 +108,6 @@ class PosController extends Controller
 
         $sale = $this->sales->createSale($user, $request->validated());
 
-        $this->audit->record(
-            AuditAction::SaleRecorded,
-            $user,
-            $sale,
-            after: $this->saleSnapshot($sale),
-        );
-
         return back()->with('sale.created', 'The sale has been recorded.')
             ->with('sale.total', (float) $sale->total);
     }
