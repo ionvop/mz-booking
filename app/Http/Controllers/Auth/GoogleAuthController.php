@@ -56,9 +56,11 @@ class GoogleAuthController extends Controller
                     ->withErrors(['google' => 'Your Google email address is not verified. Please use a verified Google account.']);
             }
 
-            $avatarPath = $this->importAvatar($socialiteUser->getAvatar());
-
             $user = User::query()->where('email', $email)->first();
+
+            $avatarPath = $user?->avatar_path === null
+                ? $this->importAvatar($socialiteUser->getAvatar())
+                : null;
 
             if ($user instanceof User) {
                 $this->linkExistingUser($user, $socialiteUser, $avatarPath);
