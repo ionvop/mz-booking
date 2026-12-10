@@ -1,8 +1,8 @@
 High-confidence findings from the review so far:
 
-- `resources/js/components/profile/RecentBookings.tsx`: `href={bookingsIndex()}` passes a route definition object instead of a URL; it should be `bookingsIndex.url()`.
-- `resources/js/components/pos/Cart.tsx`: `onSubmitComplete` clears the cart and shows success even when validation fails; `onSuccess` would be safer.
-- `app/Services/BookingService.php`: `updateStatus()` does not re-check the allowed transition inside its lock; the controller checks a stale status first. It also only re-checks availability for `Confirmed`, while the roadmap says `Pending`/`Confirmed`.
+- **Not an issue:** `resources/js/components/profile/RecentBookings.tsx` passes `bookingsIndex()` to `<Link>`. Wayfinder returns a `{ url, method }` route definition, which Inertia `<Link>` accepts directly; `.url()` is optional.
+- **Not an issue:** `resources/js/components/pos/Cart.tsx` uses `onSubmitComplete` to clear the cart and show success. In the installed Inertia React 3.11.0, `onSubmitComplete` runs inside the `onSuccess` wrapper, so validation errors do not trigger it.
+- **Resolved:** `app/Services/BookingService.php::updateStatus()` now re-checks the allowed status transition inside `lockForUpdate()` and the controller no longer relies on a stale pre-lock status check. Availability is still re-checked only for `Confirmed`, per BR-04/BR-06/BR-11 and `BookingStatus::blockingStatuses()`; the roadmap/FR-13 `Pending`/`Confirmed` wording is inconsistent with those authoritative rules.
 - Audit semantics are inconsistent: `AuditAction::BookingCancelled` exists, but staff cancellation through `ReservationController::update()` records `BookingStatusChanged`; `tests/Feature/AuditLogTest.php` codifies that.
 - `resources/js/pages/admin/Dashboard.tsx`: staff dashboard hides confirmed revenue and POS sales, although FR-12 says those figures are visible to staff/admin.
 - **Resolved:** `resources/js/pages/bookings/Create.tsx` now receives configured rates in the Inertia response and no longer initializes from hard-coded `170`/`180` values. `PaymentStep.tsx` retains the confirmed GCash payee details (Sheryl Zaldivar, `09682006775`) and now describes InstaPay accurately as GCash's fund transfer service, with no launch-confirmation caveat.
