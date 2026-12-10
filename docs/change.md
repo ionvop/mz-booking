@@ -4,7 +4,7 @@ The current code already shows 4 Badminton courts and 2 Pickleball courts via `S
 
 ## Temporary band-aid applied
 
-Until the client decides on the full physical-court model, confirmed bookings on `Court 01`–`Court 04` block the same `date + court + time` across both sports. The availability grid shows those cross-sport cells as `Booked`, and booking creation, walk-ins, reschedules, and confirmation rechecks enforce the same rule. Pending bookings and admin-configured `closed_courts.*` settings remain sport-specific. This is intentionally a narrow deviation from the current sport-specific model, not the final domain design.
+Until the client decides on the full physical-court model, confirmed bookings on `Court 01`–`Court 04` block the same `date + court + time` across both sports. The availability grid shows those cross-sport cells as `Booked`, and booking creation, walk-ins, reschedules, and confirmation rechecks enforce the same rule. Pending bookings on `Court 01`–`Court 04` are now also shown cross-sport as `Pending` (still selectable with the existing warning), while admin-configured `closed_courts.*` settings remain sport-specific. Booking enforcement is unchanged: only confirmed bookings block. This is intentionally a narrow deviation from the current sport-specific model, not the final domain design.
 
 ## The correctness issue to fix first
 
