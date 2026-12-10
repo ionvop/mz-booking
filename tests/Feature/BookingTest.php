@@ -194,6 +194,30 @@ test('booking_creation_allows_slot_held_by_pending_booking', function () {
         ->and(BookingSlot::query()->where('court', 'Court 01')->where('time', '10:00')->count())->toBe(2);
 });
 
+test('booking_creation_rejects_cross_sport_confirmed_conflict_on_shared_court', function () {
+    Storage::fake('local');
+
+    $user = User::factory()->create();
+    $date = now()->addDay()->toDateString();
+
+    Booking::factory()->confirmed()->create([
+        'sport' => Sport::Pickleball,
+        'booking_date' => $date,
+    ])->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $bookingCount = Booking::query()->count();
+    $slotCount = BookingSlot::query()->count();
+
+    $payload = bookingPayload($date, [['court' => 'Court 01', 'time' => '10:00']]);
+    $payload['sport'] = Sport::Badminton->value;
+
+    $this->actingAs($user)->post(route('bookings.store'), $payload)
+        ->assertSessionHasErrors('slots');
+
+    expect(Booking::query()->count())->toBe($bookingCount)
+        ->and(BookingSlot::query()->count())->toBe($slotCount);
+});
+
 test('booking_creation_requires_valid_receipt', function () {
     Storage::fake('local');
 
