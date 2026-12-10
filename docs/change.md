@@ -1,4 +1,4 @@
-Yes. I’d treat this as a **domain-model correction**, not just a copy change.
+**Note:** Decision for this has not yet been confirmed. Do not act upon this for now.
 
 The current code already shows 4 Badminton courts and 2 Pickleball courts via `Sport::courts()` in `app/Enums/Sport.php`. The problem is that it models those as **six independent sport-specific courts**. The new information means there are **four physical courts**, with Courts 01–02 supporting both sports and Courts 03–04 being Badminton-only.
 
