@@ -90,6 +90,23 @@ test('walk_in_booking_rejects_conflict', function () {
     expect(Booking::query()->count())->toBe(1);
 });
 
+test('walk_in_booking_rejects_cross_sport_confirmed_conflict', function () {
+    $staff = User::factory()->staff()->create();
+    $date = now()->addDay()->toDateString();
+
+    $existing = Booking::factory()
+        ->withoutAfterCreating()
+        ->confirmed()
+        ->create(['sport' => Sport::Pickleball, 'booking_date' => $date]);
+    $existing->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $this->actingAs($staff)
+        ->post(route('admin.bookings.walk-in'), walkInPayload($date))
+        ->assertSessionHasErrors('slots');
+
+    expect(Booking::query()->count())->toBe(1);
+});
+
 test('walk_in_booking_rejects_closed_court', function () {
     $staff = User::factory()->staff()->create();
     Setting::set(Sport::Badminton->closedCourtsSettingKey(), ['Court 01']);
