@@ -27,9 +27,7 @@ Route::get('/register', [RegisteredUserController::class, 'create'])->name('regi
 Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
 
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login.show');
-Route::post('/login', [AuthenticatedSessionController::class, 'store'])
-    ->middleware('throttle:login')
-    ->name('login.store');
+Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
 
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
