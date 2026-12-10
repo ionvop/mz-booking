@@ -122,6 +122,27 @@ test('status_change_to_confirmed_allows_pending_overlap', function () {
         ->and($second->refresh()->status)->toBe(BookingStatus::Pending);
 });
 
+test('status_change_to_confirmed_rejects_cross_sport_confirmed_conflict', function () {
+    $staff = User::factory()->staff()->create();
+    $date = now()->addDay()->toDateString();
+
+    $confirmed = reservationBooking([
+        'booking_date' => $date,
+        'sport' => Sport::Pickleball,
+        'status' => BookingStatus::Confirmed,
+    ]);
+    $confirmed->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $pending = reservationBooking(['booking_date' => $date, 'sport' => Sport::Badminton]);
+    $pending->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $this->actingAs($staff)
+        ->patch(route('admin.bookings.update', $pending), ['status' => 'Confirmed'])
+        ->assertSessionHasErrors('slots');
+
+    expect($pending->refresh()->status)->toBe(BookingStatus::Pending);
+});
+
 test('reservations_filter_by_status', function () {
     $staff = User::factory()->staff()->create();
 
