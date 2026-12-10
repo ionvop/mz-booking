@@ -1,9 +1,11 @@
 <?php
 
+use App\Enums\AuditAction;
 use App\Enums\BookingStatus;
 use App\Enums\Sport;
 use App\Events\BookingCreated;
 use App\Exceptions\BookingConflictException;
+use App\Models\AuditLog;
 use App\Models\Booking;
 use App\Models\BookingSlot;
 use App\Models\Setting;
@@ -471,7 +473,8 @@ test('booking_status_update_rechecks_availability_and_records_reason', function 
     $service->updateStatus($first, BookingStatus::Blocked, 'Court maintenance', $staff);
 
     expect($first->refresh()->status)->toBe(BookingStatus::Blocked)
-        ->and($first->block_reason)->toBe('Court maintenance');
+        ->and($first->block_reason)->toBe('Court maintenance')
+        ->and(AuditLog::query()->where('action', AuditAction::BookingStatusChanged->value)->count())->toBe(2);
 
     $service->updateStatus($second, BookingStatus::Cancelled, null, $staff);
 
