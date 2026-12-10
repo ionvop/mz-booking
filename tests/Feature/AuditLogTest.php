@@ -259,8 +259,8 @@ test('member_cancellation_is_not_audited_but_staff_cancellation_is', function ()
         ->patch(route('admin.bookings.update', $staffBooking), ['status' => 'Cancelled'])
         ->assertRedirect();
 
-    expect(AuditLog::query()->where('action', AuditAction::BookingCancelled->value)->count())->toBe(0)
-        ->and(AuditLog::query()->where('action', AuditAction::BookingStatusChanged->value)->count())->toBe(1);
+    expect(AuditLog::query()->where('action', AuditAction::BookingCancelled->value)->count())->toBe(1)
+        ->and(AuditLog::query()->where('action', AuditAction::BookingStatusChanged->value)->count())->toBe(0);
 });
 
 test('audit_log_serializes_detail_props_for_the_modal', function () {
