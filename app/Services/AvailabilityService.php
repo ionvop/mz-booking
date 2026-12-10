@@ -61,12 +61,18 @@ class AvailabilityService
     {
         $query = DB::table('booking_slots')
             ->join('bookings', 'bookings.id', '=', 'booking_slots.booking_id')
-            ->where('bookings.sport', $sport->value)
             ->whereDate('bookings.booking_date', $date->toDateString())
             ->whereIn('bookings.status', array_map(
                 fn (BookingStatus $status): string => $status->value,
                 BookingStatus::activeStatuses(),
-            ));
+            ))
+            ->where(function ($query) use ($sport): void {
+                $query->where('bookings.sport', $sport->value)
+                    ->orWhere(function ($query): void {
+                        $query->where('bookings.status', BookingStatus::Confirmed->value)
+                            ->whereIn('booking_slots.court', ['Court 01', 'Court 02', 'Court 03', 'Court 04']);
+                    });
+            });
 
         if ($excludeBookingId !== null) {
             $query->where('bookings.id', '!=', $excludeBookingId);
