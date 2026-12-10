@@ -2,6 +2,10 @@
 
 The current code already shows 4 Badminton courts and 2 Pickleball courts via `Sport::courts()` in `app/Enums/Sport.php`. The problem is that it models those as **six independent sport-specific courts**. The new information means there are **four physical courts**, with Courts 01–02 supporting both sports and Courts 03–04 being Badminton-only.
 
+## Temporary band-aid applied
+
+Until the client decides on the full physical-court model, confirmed bookings on `Court 01`–`Court 04` block the same `date + court + time` across both sports. The availability grid shows those cross-sport cells as `Booked`, and booking creation, walk-ins, reschedules, and confirmation rechecks enforce the same rule. Pending bookings and admin-configured `closed_courts.*` settings remain sport-specific. This is intentionally a narrow deviation from the current sport-specific model, not the final domain design.
+
 ## The correctness issue to fix first
 
 Availability and conflict checks are currently sport-scoped:
