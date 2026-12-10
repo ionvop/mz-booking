@@ -127,6 +127,31 @@ test('reschedule_allows_retaining_the_bookings_own_slots', function () {
         ->and($booking->slots)->toHaveCount(1);
 });
 
+test('reschedule_rejects_cross_sport_confirmed_conflict', function () {
+    $staff = User::factory()->staff()->create();
+    $date = now()->addDay()->toDateString();
+
+    $booking = rescheduleBooking(['booking_date' => $date, 'sport' => Sport::Badminton]);
+    $booking->slots()->create(['court' => 'Court 02', 'time' => '11:00']);
+
+    $other = rescheduleBooking([
+        'booking_date' => $date,
+        'sport' => Sport::Pickleball,
+        'status' => BookingStatus::Confirmed,
+    ]);
+    $other->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $this->actingAs($staff)
+        ->patch(
+            route('admin.bookings.reschedule', $booking),
+            reschedulePayload($date, [['court' => 'Court 01', 'time' => '10:00']])
+        )
+        ->assertSessionHasErrors('slots');
+
+    expect($booking->refresh()->slots->pluck('court')->all())->toBe(['Court 02'])
+        ->and($booking->slots->pluck('time')->all())->toBe(['11:00']);
+});
+
 test('reschedule_frees_the_previous_slots_for_rebooking', function () {
     $staff = User::factory()->staff()->create();
     $date = now()->addDay()->toDateString();
