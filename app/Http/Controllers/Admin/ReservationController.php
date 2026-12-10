@@ -26,18 +26,6 @@ use Inertia\Response;
 
 class ReservationController extends Controller
 {
-    /**
-     * Statuses each current status may transition to (BR-11).
-     *
-     * @var array<string, list<BookingStatus>>
-     */
-    private const ALLOWED_TRANSITIONS = [
-        'Pending' => [BookingStatus::Confirmed, BookingStatus::Blocked, BookingStatus::Cancelled],
-        'Confirmed' => [BookingStatus::Pending, BookingStatus::Cancelled],
-        'Blocked' => [BookingStatus::Pending],
-        'Cancelled' => [BookingStatus::Pending],
-    ];
-
     private const PER_PAGE = 10;
 
     public function __construct(public BookingService $bookings) {}
@@ -198,13 +186,6 @@ class ReservationController extends Controller
         $user = $request->user();
 
         $target = BookingStatus::from($request->string('status')->toString());
-        $allowed = self::ALLOWED_TRANSITIONS[$booking->status->value];
-
-        if (! in_array($target, $allowed, true)) {
-            throw ValidationException::withMessages([
-                'status' => 'This status change is not allowed.',
-            ]);
-        }
 
         try {
             $this->bookings->updateStatus(
