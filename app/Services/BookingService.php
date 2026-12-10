@@ -206,7 +206,9 @@ class BookingService
             ]);
 
             $this->audit->record(
-                AuditAction::BookingStatusChanged,
+                $status === BookingStatus::Cancelled
+                    ? AuditAction::BookingCancelled
+                    : AuditAction::BookingStatusChanged,
                 $user,
                 $locked,
                 before: $before,
