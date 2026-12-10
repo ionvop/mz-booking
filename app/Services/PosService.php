@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\AuditAction;
 use App\Enums\PaymentMethod;
 use App\Models\PosSale;
+use App\Models\PosSaleItem;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -11,6 +13,8 @@ use Illuminate\Validation\ValidationException;
 
 class PosService
 {
+    public function __construct(public AuditService $audit) {}
+
     /**
      * Record a sale using current catalogue prices (BR-08).
      *
@@ -66,7 +70,33 @@ class PosService
 
             $sale->items()->createMany($lines);
 
+            $this->audit->record(
+                AuditAction::SaleRecorded,
+                $user,
+                $sale,
+                after: $this->saleSnapshot($sale),
+            );
+
             return $sale;
         });
+    }
+
+    /**
+     * Build a compact snapshot of a sale for the audit trail.
+     *
+     * @return array<string, mixed>
+     */
+    private function saleSnapshot(PosSale $sale): array
+    {
+        return [
+            'customer_name' => $sale->customer_name,
+            'payment_method' => $sale->payment_method->value,
+            'total' => (float) $sale->total,
+            'items' => $sale->items()->get()->map(fn (PosSaleItem $item): array => [
+                'product_name' => $item->product_name,
+                'unit_price' => (float) $item->unit_price,
+                'quantity' => $item->quantity,
+            ])->all(),
+        ];
     }
 }
