@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\AuditAction;
 use App\Enums\PaymentMethod;
+use App\Models\AuditLog;
 use App\Models\PosSale;
 use App\Models\Product;
 use App\Models\User;
@@ -49,6 +51,14 @@ test('sale_computes_total_server_side', function () {
 
     expect($sale->items)->toHaveCount(2)
         ->and((float) PosSale::query()->sum('total'))->toBe(451.0);
+
+    $audit = AuditLog::query()->firstOrFail();
+
+    expect($audit->action)->toBe(AuditAction::SaleRecorded)
+        ->and($audit->actor_id)->toBe($staff->id)
+        ->and($audit->subject_type)->toBe($sale->getMorphClass())
+        ->and($audit->subject_id)->toBe($sale->id)
+        ->and($audit->after['total'])->toBe(451);
 });
 
 test('sale_ignores_client_supplied_prices', function () {
