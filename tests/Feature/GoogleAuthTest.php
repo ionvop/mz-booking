@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Socialite\Facades\Socialite;
@@ -83,6 +84,37 @@ test('google_callback_links_existing_user_by_email', function () {
         ->and($existing->email_verified_at)->not->toBeNull()
         ->and($existing->avatar_path)->toStartWith('avatars/')
         ->and(Storage::disk('local')->exists($existing->avatar_path))->toBeTrue();
+});
+
+test('google_callback_preserves_an_existing_avatar', function () {
+    Storage::fake('local');
+
+    $existingPath = Storage::disk('local')->putFile('avatars', UploadedFile::fake()->image('manual.png'));
+
+    $existing = User::factory()->create([
+        'email' => 'jane@example.com',
+        'avatar_path' => $existingPath,
+    ]);
+
+    Socialite::fake('google', fakeGoogleUser([
+        'avatar' => 'https://lh3.googleusercontent.com/a/avatar.jpg',
+    ]));
+
+    Http::fake([
+        'lh3.googleusercontent.com/*' => Http::response(
+            base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=='),
+            200,
+            ['Content-Type' => 'image/png']
+        ),
+    ]);
+
+    $this->get(route('google.callback'))
+        ->assertRedirect(route('bookings.create'));
+
+    $this->assertAuthenticatedAs($existing);
+
+    expect($existing->refresh()->avatar_path)->toBe($existingPath)
+        ->and(Storage::disk('local')->allFiles())->toBe([$existingPath]);
 });
 
 test('google_redirect_fails_gracefully_when_unconfigured', function () {
