@@ -12,6 +12,7 @@ use App\Services\BookingService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
 
 test('booking_create_page_receives_configured_rates', function () {
@@ -478,6 +479,40 @@ test('booking_status_update_rechecks_availability_and_records_reason', function 
 
     expect($first->refresh()->status)->toBe(BookingStatus::Pending)
         ->and($first->block_reason)->toBeNull();
+});
+
+test('booking_status_update_rejects_disallowed_transition', function () {
+    $staff = User::factory()->staff()->create();
+    $booking = Booking::factory()->withoutAfterCreating()->create([
+        'status' => BookingStatus::Confirmed,
+    ]);
+    $booking->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    $service = app(BookingService::class);
+
+    expect(fn () => $service->updateStatus($booking, BookingStatus::Blocked, 'Court maintenance', $staff))
+        ->toThrow(ValidationException::class, 'This status change is not allowed.');
+
+    expect($booking->refresh()->status)->toBe(BookingStatus::Confirmed)
+        ->and($booking->block_reason)->toBeNull();
+});
+
+test('booking_status_update_rechecks_transition_against_locked_booking', function () {
+    $staff = User::factory()->staff()->create();
+    $booking = Booking::factory()->withoutAfterCreating()->create([
+        'status' => BookingStatus::Pending,
+    ]);
+    $booking->slots()->create(['court' => 'Court 01', 'time' => '10:00']);
+
+    Booking::query()->whereKey($booking->id)->update(['status' => BookingStatus::Confirmed]);
+
+    $service = app(BookingService::class);
+
+    expect(fn () => $service->updateStatus($booking, BookingStatus::Blocked, 'Court maintenance', $staff))
+        ->toThrow(ValidationException::class, 'This status change is not allowed.');
+
+    expect($booking->refresh()->status)->toBe(BookingStatus::Confirmed)
+        ->and($booking->block_reason)->toBeNull();
 });
 
 test('potential_conflict_booking_ids_includes_every_booking_in_an_overlap', function () {
